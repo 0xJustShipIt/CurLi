@@ -1,0 +1,82 @@
+"""API v1 coding routes.
+
+Routes defined here:
+    POST /api/v1/coding/codeforces/preview
+"""
+
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.integrations.coding.exceptions import (
+    PlatformBadRequest,
+    PlatformInvalidResponse,
+    PlatformTimeout,
+    PlatformUnavailable,
+    PlatformUserNotFound,
+)
+from app.schemas.coding import CodingProfileRequest, CodingProfileResponse, ErrorResponse
+from app.services.coding import CodingService, get_coding_service
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/coding", tags=["Coding Profiles"])
+
+_RESPONSES = {
+    400: {"model": ErrorResponse, "description": "Invalid request or bad handle."},
+    404: {"model": ErrorResponse, "description": "User not found on the platform."},
+    502: {"model": ErrorResponse, "description": "Upstream platform error."},
+    504: {"model": ErrorResponse, "description": "Upstream platform timed out."},
+}
+
+
+@router.post(
+    "/codeforces/preview",
+    response_model=CodingProfileResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Preview a Codeforces profile",
+    description=(
+        "Fetches a Codeforces user's public profile via the official Codeforces API "
+        "and returns it as a normalized CurLi CodingProfile. "
+        "No authentication required — Codeforces profiles are public."
+    ),
+    responses=_RESPONSES,
+)
+async def preview_codeforces_profile(
+    request: CodingProfileRequest,
+    service: CodingService = Depends(get_coding_service),
+) -> CodingProfileResponse:
+    """Preview a Codeforces user's normalized coding profile."""
+    try:
+        profile = await service.fetch_profile("codeforces", request.username)
+    except PlatformUserNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": "user_not_found", "message": str(exc)},
+        ) from exc
+    except PlatformBadRequest as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": "bad_request", "message": str(exc)},
+        ) from exc
+    except PlatformTimeout as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail={"error": "upstream_timeout", "message": str(exc)},
+        ) from exc
+    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "upstream_error", "message": str(exc)},
+        ) from exc
+    except Exception:
+        logger.exception(
+            "Unexpected error fetching Codeforces profile for username=%r",
+            request.username,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "internal_error", "message": "An unexpected error occurred."},
+        ) from None
+
+    return CodingProfileResponse(**profile.model_dump())
