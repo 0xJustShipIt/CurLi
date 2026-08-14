@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: curli-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: singapore           # Closest free-tier region to India
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CURLI_ENV
+        value: production
+      - key: CODEFORCES_BASE_URL
+        value: https://codeforces.com/api
