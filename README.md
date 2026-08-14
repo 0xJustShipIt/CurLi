@@ -1,5 +1,8 @@
 # CurLi
 
+[![Backend CI](https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml)
+[![Render Keep-Alive](https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg)](https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml)
+
 **Your coding profile, at a glance.**
 
 CurLi aggregates public coding profiles from platforms like Codeforces into a single normalized schema.
