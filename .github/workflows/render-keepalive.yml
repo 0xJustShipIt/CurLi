@@ -1,0 +1,47 @@
+name: Render Keep-Alive
+
+on:
+  schedule:
+    - cron: "*/3 * * * *"
+  workflow_dispatch:
+
+env:
+  BACKEND_URL: ${{ vars.CURLI_BACKEND_URL }}
+
+jobs:
+  ping:
+    name: Ping Health Endpoint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Ping Render deployment
+        run: |
+          if [ -z "$BACKEND_URL" ]; then
+            echo "Error: CURLI_BACKEND_URL repository variable is not set."
+            echo "Please set this variable in GitHub Settings -> Secrets and variables -> Actions -> Variables."
+            exit 1
+          fi
+
+          # Normalize trailing slash to avoid //health
+          URL="${BACKEND_URL%/}/health"
+
+          echo "Checking CurLi backend health..."
+          echo "URL: $URL"
+
+          # Use curl to ping the health endpoint.
+          # --fail (-f): Fail silently (no output at all) on server errors, exit non-zero.
+          # --silent (-s): Silent mode. Don't show progress meter.
+          # --show-error (-S): Show error messages if it fails.
+          # --max-time (-m) 20: Timeout after 20 seconds.
+          RESPONSE=$(curl --fail --silent --show-error --max-time 20 "$URL")
+          CURL_EXIT_CODE=$?
+
+          if [ $CURL_EXIT_CODE -ne 0 ]; then
+            echo "Failed to connect to backend health endpoint (curl exit code: $CURL_EXIT_CODE)."
+            exit $CURL_EXIT_CODE
+          fi
+
+          echo "Response: $RESPONSE"
+          echo "CurLi backend is healthy."

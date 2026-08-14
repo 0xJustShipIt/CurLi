@@ -45,6 +45,11 @@ uvicorn app.main:app --reload
 
 The server starts on **http://localhost:8000**.
 
+### Swagger UI Documentation
+
+The interactive API documentation is available at:
+**[https://backend-hqiz.onrender.com/docs](https://backend-hqiz.onrender.com/docs)**
+
 ---
 
 ## Endpoints
@@ -59,14 +64,14 @@ The server starts on **http://localhost:8000**.
 ### Health check
 
 ```bash
-curl http://localhost:8000/health
+curl https://backend-hqiz.onrender.com/health
 # {"status":"ok"}
 ```
 
-### Codeforces preview
+### Try fetching a profile:
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/coding/codeforces/preview \
+curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/codeforces/preview \
   -H "Content-Type: application/json" \
   -d '{"username": "Benq"}'
 ```
@@ -210,6 +215,15 @@ An optional `Dockerfile` can be added when a deployment target is chosen.
 > **Important:** Codeforces enforces per-IP API rate limits. The current implementation
 > makes one API call per request. Add an in-process TTL cache or Redis before deploying
 > to a high-traffic environment.
+
+### Render Keep-Alive Workflow
+
+The Render free-tier service automatically goes idle after 15 minutes of inactivity. To mitigate this, a GitHub Actions workflow (`render-keepalive.yml`) is configured to periodically ping the `/health` endpoint approximately every 3 minutes.
+
+**Notes and Limitations:**
+- To enable this, add a repository variable `CURLI_BACKEND_URL` in GitHub Settings -> Secrets and variables -> Actions -> Variables with your Render URL (e.g., `https://backend-hqiz.onrender.com`).
+- Scheduled GitHub Actions executions are not guaranteed to happen at the exact minute.
+- This workflow is intended as an MVP/free-tier convenience, not a production availability or guaranteed uptime strategy. First requests after a period of prolonged inactivity might still take ~30s to respond as the instance wakes up.
 
 ---
 
