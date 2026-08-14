@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  BACKEND_URL: ${{ vars.CURLI_BACKEND_URL }}
+  BACKEND_URL: https://backend-hqiz.onrender.com
 
 jobs:
   ping:
@@ -18,12 +18,6 @@ jobs:
     steps:
       - name: Ping Render deployment
         run: |
-          if [ -z "$BACKEND_URL" ]; then
-            echo "Error: CURLI_BACKEND_URL repository variable is not set."
-            echo "Please set this variable in GitHub Settings -> Secrets and variables -> Actions -> Variables."
-            exit 1
-          fi
-
           # Normalize trailing slash to avoid //health
           URL="${BACKEND_URL%/}/health"
 

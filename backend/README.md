@@ -221,7 +221,6 @@ An optional `Dockerfile` can be added when a deployment target is chosen.
 The Render free-tier service automatically goes idle after 15 minutes of inactivity. To mitigate this, a GitHub Actions workflow (`render-keepalive.yml`) is configured to periodically ping the `/health` endpoint approximately every 3 minutes.
 
 **Notes and Limitations:**
-- To enable this, add a repository variable `CURLI_BACKEND_URL` in GitHub Settings -> Secrets and variables -> Actions -> Variables with your Render URL (e.g., `https://backend-hqiz.onrender.com`).
 - Scheduled GitHub Actions executions are not guaranteed to happen at the exact minute.
 - This workflow is intended as an MVP/free-tier convenience, not a production availability or guaranteed uptime strategy. First requests after a period of prolonged inactivity might still take ~30s to respond as the instance wakes up.
 
