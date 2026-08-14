@@ -1,0 +1,30 @@
+"""Application configuration loaded from environment variables."""
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """CurLi backend settings.
+
+    All values have sensible defaults for local development.
+    Override via environment variables or a .env file (never committed).
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+    )
+
+    # General
+    curli_env: str = "development"
+
+    # Codeforces
+    codeforces_base_url: str = "https://codeforces.com/api"
+
+    # HTTP client
+    http_timeout_seconds: float = 10.0
+    http_user_agent: str = "CurLi/0.1 (https://github.com/0xJustShipIt/CurLi)"
+
+
+settings = Settings()
