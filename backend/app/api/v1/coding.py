@@ -34,12 +34,22 @@ _RESPONSES = {
     "/codeforces/preview",
     response_model=CodingProfileResponse,
     status_code=status.HTTP_200_OK,
-    summary="Preview a Codeforces profile",
-    description=(
-        "Fetches a Codeforces user's public profile via the official Codeforces API "
-        "and returns it as a normalized CurLi CodingProfile. "
-        "No authentication required — Codeforces profiles are public."
-    ),
+    summary="🏆 Preview a Codeforces profile",
+    description="""
+Fetch a Codeforces user's **public** profile via the official Codeforces API
+and return it as a normalized **CurLi CodingProfile**.
+
+### What you get back
+- Current and peak **rating + rank**
+- **Display name** (first + last name when available, falls back to handle)
+- **Avatar URL**
+- Direct link to the **Codeforces profile**
+
+### Notes
+- No authentication required — Codeforces profiles are public
+- The handle lookup is **case-sensitive** (use the exact handle from the URL)
+- Example handles to try: `Benq`, `tourist`, `neal_wu`, `Um_nik`
+""",
     responses=_RESPONSES,
 )
 async def preview_codeforces_profile(
