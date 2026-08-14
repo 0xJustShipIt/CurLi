@@ -1,8 +1,18 @@
 name: Render Keep-Alive
 
 on:
+  # Temporary: run whenever this workflow is pushed to main.
+  # This lets us immediately verify that GitHub can execute the workflow.
+  push:
+    branches:
+      - main
+
+  # Run approximately every 5 minutes.
+  # Offset from the start of the hour to reduce scheduler congestion.
   schedule:
     - cron: "2-59/5 * * * *"
+
+  # Allow manual execution from GitHub Actions.
   workflow_dispatch:
 
 env:
@@ -12,6 +22,7 @@ jobs:
   ping:
     name: Ping Health Endpoint
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
 
@@ -24,16 +35,18 @@ jobs:
           echo "Checking CurLi backend health..."
           echo "URL: $URL"
 
-          # Use curl to ping the health endpoint.
-          # --fail (-f): Fail silently (no output at all) on server errors, exit non-zero.
-          # --silent (-s): Silent mode. Don't show progress meter.
-          # --show-error (-S): Show error messages if it fails.
-          # --max-time (-m) 20: Timeout after 20 seconds.
-          RESPONSE=$(curl --fail --silent --show-error --max-time 20 "$URL")
+          RESPONSE=$(curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 20 \
+            "$URL")
+
           CURL_EXIT_CODE=$?
 
           if [ $CURL_EXIT_CODE -ne 0 ]; then
-            echo "Failed to connect to backend health endpoint (curl exit code: $CURL_EXIT_CODE)."
+            echo "Failed to connect to backend health endpoint."
+            echo "Curl exit code: $CURL_EXIT_CODE"
             exit $CURL_EXIT_CODE
           fi
 
