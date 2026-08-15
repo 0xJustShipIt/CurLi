@@ -1,8 +1,17 @@
 # CurLi Backend
+<p align="left">
+  <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
+  <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg" alt="Render Keep-Alive"></a>
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
+  <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
+  <img src="https://img.shields.io/badge/Tests-53%20passed-success" alt="Tests Passed">
+</p>
 
 > **Your coding profile, at a glance.**
 
-FastAPI service that fetches public Codeforces profiles via the official API, normalizes them into a CurLi-owned schema, and exposes a versioned REST API.
+FastAPI service that fetches public competitive programming profiles (Codeforces, LeetCode), normalizes them into a CurLi-owned schema, and exposes a versioned REST API.
 
 ---
 
@@ -60,6 +69,7 @@ The interactive API documentation is available at:
 | `GET /redoc` | ReDoc API documentation (primary demo interface) |
 | `GET /docs` | Swagger UI |
 | `POST /api/v1/coding/codeforces/preview` | Fetch a normalized Codeforces profile |
+| `POST /api/v1/coding/leetcode/preview` | Fetch a normalized LeetCode profile |
 
 ### Health check
 
@@ -68,7 +78,7 @@ curl https://backend-hqiz.onrender.com/health
 # {"status":"ok"}
 ```
 
-### Try fetching a profile:
+### Try fetching a Codeforces profile:
 
 ```bash
 curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/codeforces/preview \
@@ -92,22 +102,56 @@ Example response:
 }
 ```
 
+### Try fetching a LeetCode profile:
+
+```bash
+curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/leetcode/preview \
+  -H "Content-Type: application/json" \
+  -d '{"username": "cpcs"}'
+```
+
+Example response:
+
+```json
+{
+  "platform": "leetcode",
+  "username": "cpcs",
+  "display_name": "Peng Cao",
+  "avatar_url": "https://assets.leetcode.com/users/avatars/avatar_1673539266.png",
+  "rating": 2450,
+  "max_rating": 2481,
+  "rank": "Guardian",
+  "max_rank": "Guardian",
+  "profile_url": "https://leetcode.com/u/cpcs"
+}
+```
+
 ---
 
 ## Running Tests
 
 ```bash
-# From backend/
+# Run the complete multi-stage test pipeline:
+# Stage 1: Ruff lint & format check
+# Stage 2: LeetCode tests
+# Stage 3: Codeforces tests
+# Stage 4: Full regression suite
+python scripts/run_tests.py
+
+# Or run pytest directly
 pytest -v
 ```
 
 Tests are fully offline — no real network calls are made.
 
-### Optional live smoke test
+### Optional live smoke tests
 
 ```bash
 # Hits the real Codeforces API — do NOT run in CI
 python scripts/smoke_codeforces.py Benq
+
+# Hits the real LeetCode GraphQL API — do NOT run in CI
+python scripts/smoke_leetcode.py cpcs
 ```
 
 ---
@@ -135,10 +179,11 @@ The service reads settings from environment variables (or a `.env` file, **never
 |----------|---------|-------------|
 | `CURLI_ENV` | `development` | Environment name |
 | `CODEFORCES_BASE_URL` | `https://codeforces.com/api` | Codeforces API base URL |
+| `LEETCODE_GRAPHQL_URL` | `https://leetcode.com/graphql` | LeetCode GraphQL endpoint |
 | `HTTP_TIMEOUT_SECONDS` | `10.0` | HTTP client timeout |
 | `HTTP_USER_AGENT` | `CurLi/0.1 ...` | User-Agent sent to upstream APIs |
 
-No Codeforces API key is required — the Codeforces `user.info` endpoint is public.
+No API keys or authentication credentials are required — public endpoints are used.
 
 ---
 
@@ -149,18 +194,17 @@ API route  (app/api/v1/coding.py)
   │
   ▼
 CodingService  (app/services/coding.py)
-  │  ← platform registry: add new platforms here
+  │  ← platform registry: ["codeforces", "leetcode", ...]
   ▼
 CodingPlatform Protocol  (app/integrations/coding/base.py)
   │
-  ▼
-CodeforcesPlatform  (app/integrations/coding/codeforces/platform.py)
+  ├── CodeforcesPlatform  (…/codeforces/platform.py)
+  │     ├─ CodeforcesClient  (…/codeforces/client.py) → httpx.AsyncClient
+  │     └─ CodeforcesAdapter (…/codeforces/adapter.py) → CodingProfile
   │
-  ├─ CodeforcesClient  (…/codeforces/client.py)
-  │    └─ httpx.AsyncClient → Codeforces API
-  │
-  └─ CodeforcesAdapter  (…/codeforces/adapter.py)
-       └─ CodeforcesUser → CodingProfile (app/integrations/coding/models.py)
+  └── LeetCodePlatform    (…/leetcode/platform.py)
+        ├─ LeetCodeClient    (…/leetcode/client.py) → httpx.AsyncClient (GraphQL)
+        └─ LeetCodeAdapter   (…/leetcode/adapter.py) → CodingProfile
 ```
 
 ### Error hierarchy

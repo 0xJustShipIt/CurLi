@@ -13,9 +13,9 @@ class CodingProfileRequest(BaseModel):
     model_config = {
         "json_schema_extra": {
             "examples": [
+                {"username": "cpcs"},
                 {"username": "Benq"},
                 {"username": "tourist"},
-                {"username": "neal_wu"},
             ]
         }
     }
@@ -26,7 +26,7 @@ class CodingProfileRequest(BaseModel):
             "The user's handle on the target platform. "
             "Surrounding whitespace is stripped automatically."
         ),
-        examples=["Benq", "tourist", "neal_wu"],
+        examples=["cpcs", "Benq", "tourist"],
         min_length=1,
         max_length=64,
     )

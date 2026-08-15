@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # Codeforces
     codeforces_base_url: str = "https://codeforces.com/api"
 
+    # LeetCode
+    leetcode_graphql_url: str = "https://leetcode.com/graphql"
+
     # HTTP client
     http_timeout_seconds: float = 10.0
     http_user_agent: str = "CurLi/0.1 (https://github.com/0xJustShipIt/CurLi)"

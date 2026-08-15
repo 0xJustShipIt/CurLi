@@ -60,16 +60,15 @@ Your request  →  CurLi API  →  Platform API (e.g. Codeforces)
 | Platform | Status | Endpoint |
 |---|---|---|
 | **Codeforces** | ✅ Live | `POST /api/v1/coding/codeforces/preview` |
+| **LeetCode** | ✅ Live | `POST /api/v1/coding/leetcode/preview` |
 | CodeChef | 🔜 Coming soon | — |
-| LeetCode | 🔜 Coming soon | — |
 | GitHub | 🔜 Coming soon | — |
 
 ---
 
 ## Quick start
-
-Try it right now — click **POST /api/v1/coding/codeforces/preview** below,
-hit **Try it out**, and enter a Codeforces handle like `Benq` or `tourist`.
+- **Codeforces**: Try **POST /api/v1/coding/codeforces/preview** with handle `Benq` or `tourist`.
+- **LeetCode**: Try **POST /api/v1/coding/leetcode/preview** with username `cpcs` or `neetcode`.
 
 ---
 

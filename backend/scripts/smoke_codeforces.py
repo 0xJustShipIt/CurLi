@@ -42,7 +42,7 @@ async def smoke(handle: str) -> None:
     print(f"  rank        : {profile.rank}")
     print(f"  max_rank    : {profile.max_rank}")
     print(f"  profile_url : {profile.profile_url}")
-    print("\n[smoke] ✓ Success")
+    print("\n[smoke] OK - Success")
 
 
 def main() -> None:
@@ -54,7 +54,7 @@ def main() -> None:
     try:
         asyncio.run(smoke(handle))
     except Exception as exc:
-        print(f"[smoke] ✗ FAILED: {exc}")
+        print(f"[smoke] ERROR - FAILED: {exc}")
         sys.exit(1)
 
 

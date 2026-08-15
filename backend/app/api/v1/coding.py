@@ -90,3 +90,64 @@ async def preview_codeforces_profile(
         ) from None
 
     return CodingProfileResponse(**profile.model_dump())
+
+
+@router.post(
+    "/leetcode/preview",
+    response_model=CodingProfileResponse,
+    status_code=status.HTTP_200_OK,
+    summary="⚡ Preview a LeetCode profile",
+    description="""
+Fetch a LeetCode user's **public** profile via LeetCode's public GraphQL interface
+and return it as a normalized **CurLi CodingProfile**.
+
+### What you get back
+- Current and peak **contest rating + badge rank** (when user has contest participation)
+- **Display name** (real name when set in public profile)
+- **Avatar URL**
+- Direct link to the **LeetCode profile**
+
+### Notes
+- No authentication required — reads public profile data only
+- Example usernames to try: `cpcs`, `neetcode`, `neal_wu`, `lee215`, `tourist`
+""",
+    responses=_RESPONSES,
+)
+async def preview_leetcode_profile(
+    request: CodingProfileRequest,
+    service: CodingService = Depends(get_coding_service),
+) -> CodingProfileResponse:
+    """Preview a LeetCode user's normalized coding profile."""
+    try:
+        profile = await service.fetch_profile("leetcode", request.username)
+    except PlatformUserNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": "user_not_found", "message": str(exc)},
+        ) from exc
+    except PlatformBadRequest as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": "bad_request", "message": str(exc)},
+        ) from exc
+    except PlatformTimeout as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail={"error": "upstream_timeout", "message": str(exc)},
+        ) from exc
+    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "upstream_error", "message": str(exc)},
+        ) from exc
+    except Exception:
+        logger.exception(
+            "Unexpected error fetching LeetCode profile for username=%r",
+            request.username,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "internal_error", "message": "An unexpected error occurred."},
+        ) from None
+
+    return CodingProfileResponse(**profile.model_dump())
