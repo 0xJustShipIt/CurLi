@@ -234,3 +234,110 @@ def test_leetcode_preview_invalid_response(client: TestClient) -> None:
         response = client.post(LEETCODE_ENDPOINT, json={"username": "neal_wu"})
 
     assert response.status_code == 502
+
+
+# ── CodeChef API Tests ────────────────────────────────────────────────────────
+
+CODECHEF_ENDPOINT = "/api/v1/coding/codechef/preview"
+
+NACHIA_PROFILE = CodingProfile(
+    platform="codechef",
+    username="nachia",
+    display_name="nachia",
+    avatar_url=None,
+    rating=3087,
+    max_rating=3087,
+    rank="7 Star",
+    max_rank="7 Star",
+    profile_url="https://www.codechef.com/users/nachia",
+)
+
+
+def test_codechef_preview_success(client: TestClient) -> None:
+    """Valid username returns 200 with normalized profile."""
+    with patch(_PATCH_TARGET, new_callable=AsyncMock, return_value=NACHIA_PROFILE):
+        response = client.post(CODECHEF_ENDPOINT, json={"username": "nachia"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["platform"] == "codechef"
+    assert data["username"] == "nachia"
+    assert data["display_name"] == "nachia"
+    assert data["rating"] == 3087
+    assert data["max_rating"] == 3087
+    assert data["rank"] == "7 Star"
+    assert data["max_rank"] == "7 Star"
+    assert data["profile_url"] == "https://www.codechef.com/users/nachia"
+
+
+def test_codechef_preview_whitespace_trimmed(client: TestClient) -> None:
+    """Username surrounded by whitespace is trimmed before lookup."""
+    with patch(_PATCH_TARGET, new_callable=AsyncMock, return_value=NACHIA_PROFILE) as mock_fetch:
+        response = client.post(CODECHEF_ENDPOINT, json={"username": "  nachia  "})
+
+    assert response.status_code == 200
+    mock_fetch.assert_called_once_with("codechef", "nachia")
+
+
+def test_codechef_preview_empty_username_rejected(client: TestClient) -> None:
+    """Empty string username returns 422 Unprocessable Entity."""
+    response = client.post(CODECHEF_ENDPOINT, json={"username": ""})
+    assert response.status_code == 422
+
+
+def test_codechef_preview_whitespace_only_rejected(client: TestClient) -> None:
+    """Whitespace-only username is trimmed to empty and rejected."""
+    response = client.post(CODECHEF_ENDPOINT, json={"username": "   "})
+    assert response.status_code == 422
+
+
+def test_codechef_preview_too_long_username_rejected(client: TestClient) -> None:
+    """Username exceeding max length returns 422."""
+    response = client.post(CODECHEF_ENDPOINT, json={"username": "a" * 65})
+    assert response.status_code == 422
+
+
+def test_codechef_preview_missing_username_rejected(client: TestClient) -> None:
+    """Missing username field returns 422."""
+    response = client.post(CODECHEF_ENDPOINT, json={})
+    assert response.status_code == 422
+
+
+def test_codechef_preview_user_not_found(client: TestClient) -> None:
+    """PlatformUserNotFound maps to HTTP 404."""
+    exc = PlatformUserNotFound("CodeChef", "nobody_xyz_abc")
+    with patch(_PATCH_TARGET, new_callable=AsyncMock, side_effect=exc):
+        response = client.post(CODECHEF_ENDPOINT, json={"username": "nobody_xyz_abc"})
+
+    assert response.status_code == 404
+    detail = response.json()["detail"]
+    assert detail["error"] == "user_not_found"
+
+
+def test_codechef_preview_platform_unavailable(client: TestClient) -> None:
+    """PlatformUnavailable maps to HTTP 502."""
+    exc = PlatformUnavailable("CodeChef")
+    with patch(_PATCH_TARGET, new_callable=AsyncMock, side_effect=exc):
+        response = client.post(CODECHEF_ENDPOINT, json={"username": "nachia"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"]["error"] == "upstream_error"
+
+
+def test_codechef_preview_platform_timeout(client: TestClient) -> None:
+    """PlatformTimeout maps to HTTP 504."""
+    exc = PlatformTimeout("CodeChef")
+    with patch(_PATCH_TARGET, new_callable=AsyncMock, side_effect=exc):
+        response = client.post(CODECHEF_ENDPOINT, json={"username": "nachia"})
+
+    assert response.status_code == 504
+    assert response.json()["detail"]["error"] == "upstream_timeout"
+
+
+def test_codechef_preview_invalid_response(client: TestClient) -> None:
+    """PlatformInvalidResponse maps to HTTP 502."""
+    exc = PlatformInvalidResponse("CodeChef", "bad schema")
+    with patch(_PATCH_TARGET, new_callable=AsyncMock, side_effect=exc):
+        response = client.post(CODECHEF_ENDPOINT, json={"username": "nachia"})
+
+    assert response.status_code == 502

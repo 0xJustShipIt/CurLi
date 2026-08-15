@@ -151,3 +151,64 @@ async def preview_leetcode_profile(
         ) from None
 
     return CodingProfileResponse(**profile.model_dump())
+
+
+@router.post(
+    "/codechef/preview",
+    response_model=CodingProfileResponse,
+    status_code=status.HTTP_200_OK,
+    summary="🍳 Preview a CodeChef profile",
+    description="""
+Fetch a CodeChef user's **public** profile via CodeChef and return it as a normalized
+**CurLi CodingProfile**.
+
+### What you get back
+- Current and peak **rating + star rank** (e.g. `7 Star`, `4 Star`)
+- **Display name**
+- **Avatar URL** (when available)
+- Direct link to the **CodeChef profile**
+
+### Notes
+- No authentication required — reads public profile data only
+- Example usernames to try: `nachia`, `gennady.korotkevich`, `tourist`, `cpcs`
+""",
+    responses=_RESPONSES,
+)
+async def preview_codechef_profile(
+    request: CodingProfileRequest,
+    service: CodingService = Depends(get_coding_service),
+) -> CodingProfileResponse:
+    """Preview a CodeChef user's normalized coding profile."""
+    try:
+        profile = await service.fetch_profile("codechef", request.username)
+    except PlatformUserNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": "user_not_found", "message": str(exc)},
+        ) from exc
+    except PlatformBadRequest as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": "bad_request", "message": str(exc)},
+        ) from exc
+    except PlatformTimeout as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail={"error": "upstream_timeout", "message": str(exc)},
+        ) from exc
+    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "upstream_error", "message": str(exc)},
+        ) from exc
+    except Exception:
+        logger.exception(
+            "Unexpected error fetching CodeChef profile for username=%r",
+            request.username,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "internal_error", "message": "An unexpected error occurred."},
+        ) from None
+
+    return CodingProfileResponse(**profile.model_dump())

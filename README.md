@@ -6,18 +6,19 @@
   <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
   <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
+  <img src="https://img.shields.io/badge/CodeChef-Live-5B4638?logo=codechef&logoColor=white" alt="CodeChef">
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
 </p>
 
 > **Your coding profile, at a glance.**
 
-CurLi aggregates public coding profiles from platforms like **Codeforces** and **LeetCode** into a single normalized, developer-friendly schema.
+CurLi aggregates public coding profiles from platforms like **Codeforces**, **LeetCode**, and **CodeChef** into a single normalized, developer-friendly schema.
 
 ## Modules
 
 | Module | Description | Platforms Supported |
 |--------|-------------|---------------------|
-| [`backend/`](backend/README.md) | FastAPI service — Codeforces & LeetCode integrations, REST API, CI | Codeforces, LeetCode |
+| [`backend/`](backend/README.md) | FastAPI service — Codeforces, LeetCode, & CodeChef integrations, REST API, CI | Codeforces, LeetCode, CodeChef |
 
 ## Getting started
 

@@ -70,6 +70,7 @@ The interactive API documentation is available at:
 | `GET /docs` | Swagger UI |
 | `POST /api/v1/coding/codeforces/preview` | Fetch a normalized Codeforces profile |
 | `POST /api/v1/coding/leetcode/preview` | Fetch a normalized LeetCode profile |
+| `POST /api/v1/coding/codechef/preview` | Fetch a normalized CodeChef profile |
 
 ### Health check
 
@@ -126,6 +127,30 @@ Example response:
 }
 ```
 
+### Try fetching a CodeChef profile:
+
+```bash
+curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview \
+  -H "Content-Type: application/json" \
+  -d '{"username": "nachia"}'
+```
+
+Example response:
+
+```json
+{
+  "platform": "codechef",
+  "username": "nachia",
+  "display_name": "nachia",
+  "avatar_url": null,
+  "rating": 3087,
+  "max_rating": 3087,
+  "rank": "7 Star",
+  "max_rank": "7 Star",
+  "profile_url": "https://www.codechef.com/users/nachia"
+}
+```
+
 ---
 
 ## Running Tests
@@ -135,7 +160,8 @@ Example response:
 # Stage 1: Ruff lint & format check
 # Stage 2: LeetCode tests
 # Stage 3: Codeforces tests
-# Stage 4: Full regression suite
+# Stage 4: CodeChef tests
+# Stage 5: Full regression suite
 python scripts/run_tests.py
 
 # Or run pytest directly
@@ -152,6 +178,9 @@ python scripts/smoke_codeforces.py Benq
 
 # Hits the real LeetCode GraphQL API — do NOT run in CI
 python scripts/smoke_leetcode.py cpcs
+
+# Hits the real CodeChef public profile — do NOT run in CI
+python scripts/smoke_codechef.py nachia
 ```
 
 ---
@@ -180,6 +209,7 @@ The service reads settings from environment variables (or a `.env` file, **never
 | `CURLI_ENV` | `development` | Environment name |
 | `CODEFORCES_BASE_URL` | `https://codeforces.com/api` | Codeforces API base URL |
 | `LEETCODE_GRAPHQL_URL` | `https://leetcode.com/graphql` | LeetCode GraphQL endpoint |
+| `CODECHEF_BASE_URL` | `https://www.codechef.com` | CodeChef base URL |
 | `HTTP_TIMEOUT_SECONDS` | `10.0` | HTTP client timeout |
 | `HTTP_USER_AGENT` | `CurLi/0.1 ...` | User-Agent sent to upstream APIs |
 
@@ -194,7 +224,7 @@ API route  (app/api/v1/coding.py)
   │
   ▼
 CodingService  (app/services/coding.py)
-  │  ← platform registry: ["codeforces", "leetcode", ...]
+  │  ← platform registry: ["codeforces", "leetcode", "codechef", ...]
   ▼
 CodingPlatform Protocol  (app/integrations/coding/base.py)
   │
@@ -202,9 +232,13 @@ CodingPlatform Protocol  (app/integrations/coding/base.py)
   │     ├─ CodeforcesClient  (…/codeforces/client.py) → httpx.AsyncClient
   │     └─ CodeforcesAdapter (…/codeforces/adapter.py) → CodingProfile
   │
-  └── LeetCodePlatform    (…/leetcode/platform.py)
-        ├─ LeetCodeClient    (…/leetcode/client.py) → httpx.AsyncClient (GraphQL)
-        └─ LeetCodeAdapter   (…/leetcode/adapter.py) → CodingProfile
+  ├── LeetCodePlatform    (…/leetcode/platform.py)
+  │     ├─ LeetCodeClient    (…/leetcode/client.py) → httpx.AsyncClient (GraphQL)
+  │     └─ LeetCodeAdapter   (…/leetcode/adapter.py) → CodingProfile
+  │
+  └── CodeChefPlatform    (…/codechef/platform.py)
+        ├─ CodeChefClient    (…/codechef/client.py) → httpx.AsyncClient (HTML)
+        └─ CodeChefAdapter   (…/codechef/adapter.py) → CodingProfile
 ```
 
 ### Error hierarchy

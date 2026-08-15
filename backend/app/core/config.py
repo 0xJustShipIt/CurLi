@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # LeetCode
     leetcode_graphql_url: str = "https://leetcode.com/graphql"
 
+    # CodeChef
+    codechef_base_url: str = "https://www.codechef.com"
+
     # HTTP client
     http_timeout_seconds: float = 10.0
     http_user_agent: str = "CurLi/0.1 (https://github.com/0xJustShipIt/CurLi)"

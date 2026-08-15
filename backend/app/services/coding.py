@@ -12,6 +12,7 @@ For this milestone it simply delegates to the Codeforces adapter.
 import logging
 
 from app.integrations.coding.base import CodingPlatform
+from app.integrations.coding.codechef.platform import CodeChefPlatform
 from app.integrations.coding.codeforces.platform import CodeforcesPlatform
 from app.integrations.coding.leetcode.platform import LeetCodePlatform
 from app.integrations.coding.models import CodingProfile
@@ -19,10 +20,11 @@ from app.integrations.coding.models import CodingProfile
 logger = logging.getLogger(__name__)
 
 # Registry: platform name → platform implementation factory.
-# Add new platforms here when integrating CodeChef, etc.
+# Add new platforms here when integrating GitHub, etc.
 _PLATFORM_REGISTRY: dict[str, type[CodingPlatform]] = {
     "codeforces": CodeforcesPlatform,  # type: ignore[type-abstract]
     "leetcode": LeetCodePlatform,  # type: ignore[type-abstract]
+    "codechef": CodeChefPlatform,  # type: ignore[type-abstract]
 }
 
 

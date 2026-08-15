@@ -72,6 +72,20 @@ def main() -> None:
         ),
         (
             4,
+            "CodeChef Platform Tests",
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "tests/integrations/coding/test_codechef.py",
+                "tests/test_coding_api.py",
+                "-k",
+                "codechef",
+                "-q",
+            ],
+        ),
+        (
+            5,
             "Full Health & Regression Suite",
             [sys.executable, "-m", "pytest", "-q"],
         ),
