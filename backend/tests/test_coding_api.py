@@ -247,8 +247,8 @@ NACHIA_PROFILE = CodingProfile(
     avatar_url=None,
     rating=3087,
     max_rating=3087,
-    rank="7 Star",
-    max_rank="7 Star",
+    rank="1",
+    max_rank=None,
     profile_url="https://www.codechef.com/users/nachia",
 )
 
@@ -265,8 +265,8 @@ def test_codechef_preview_success(client: TestClient) -> None:
     assert data["display_name"] == "nachia"
     assert data["rating"] == 3087
     assert data["max_rating"] == 3087
-    assert data["rank"] == "7 Star"
-    assert data["max_rank"] == "7 Star"
+    assert data["rank"] == "1"
+    assert data["max_rank"] is None
     assert data["profile_url"] == "https://www.codechef.com/users/nachia"
 
 

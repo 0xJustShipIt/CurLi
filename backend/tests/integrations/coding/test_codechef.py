@@ -24,6 +24,7 @@ NACHIA_RAW = CodeChefRawProfile(
     rating=3087,
     max_rating=3087,
     stars=7,
+    global_rank=1,
     profile_url="https://www.codechef.com/users/nachia",
 )
 
@@ -34,6 +35,7 @@ UNRATED_RAW = CodeChefRawProfile(
     rating=None,
     max_rating=None,
     stars=None,
+    global_rank=None,
     profile_url="https://www.codechef.com/users/admin",
 )
 
@@ -59,6 +61,16 @@ SAMPLE_HTML = """
     </div>
     <small>(Highest Rating 3087)</small>
 </div>
+<div class="rating-ranks">
+    <ul class="inline-list">
+        <li>
+            <a href="/ratings/all">
+                <strong>1</strong>
+            </a>
+            Global Rank
+        </li>
+    </ul>
+</div>
 </body>
 </html>
 """
@@ -74,6 +86,14 @@ UNRATED_HTML = """
 </div>
 <div class="rating-header text-center">
     <div class="rating-number">NA</div>
+</div>
+<div class="rating-ranks">
+    <ul class="inline-list">
+        <li>
+            <strong>Inactive</strong>
+            Global Rank
+        </li>
+    </ul>
 </div>
 </body>
 </html>
@@ -91,8 +111,8 @@ class TestCodeChefAdapter:
         assert profile.display_name == "nachia"
         assert profile.rating == 3087
         assert profile.max_rating == 3087
-        assert profile.rank == "7 Star"
-        assert profile.max_rank == "7 Star"
+        assert profile.rank == "1"
+        assert profile.max_rank is None
         assert profile.profile_url == "https://www.codechef.com/users/nachia"
 
     def test_unrated_user_has_nulls_not_zero(self) -> None:
@@ -109,32 +129,12 @@ class TestCodeChefAdapter:
         raw = CodeChefRawProfile(
             username="alice",
             display_name="  Alice Smith  ",
+            global_rank=42,
             profile_url="https://www.codechef.com/users/alice",
         )
         profile = adapter.adapt(raw)
         assert profile.display_name == "Alice Smith"
-
-    def test_star_rank_tiers(self) -> None:
-        # Test 1 Star to 7 Star rating mapping
-        cases = [
-            (1200, "1 Star"),
-            (1450, "2 Star"),
-            (1650, "3 Star"),
-            (1850, "4 Star"),
-            (2050, "5 Star"),
-            (2250, "6 Star"),
-            (2600, "7 Star"),
-        ]
-        for rating, expected_rank in cases:
-            raw = CodeChefRawProfile(
-                username="u",
-                rating=rating,
-                max_rating=rating,
-                profile_url="https://www.codechef.com/users/u",
-            )
-            profile = adapter.adapt(raw)
-            assert profile.rank == expected_rank
-            assert profile.max_rank == expected_rank
+        assert profile.rank == "42"
 
 
 # ── Client unit tests (mocked HTTP) ──────────────────────────────────────────
@@ -156,6 +156,7 @@ class TestCodeChefClient:
         assert raw.rating == 3087
         assert raw.max_rating == 3087
         assert raw.stars == 7
+        assert raw.global_rank == 1
 
     @pytest.mark.asyncio
     async def test_unrated_fetch(self) -> None:

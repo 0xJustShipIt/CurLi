@@ -145,8 +145,8 @@ Example response:
   "avatar_url": null,
   "rating": 3087,
   "max_rating": 3087,
-  "rank": "7 Star",
-  "max_rank": "7 Star",
+  "rank": "1",
+  "max_rank": null,
   "profile_url": "https://www.codechef.com/users/nachia"
 }
 ```

@@ -17,4 +17,5 @@ class CodeChefRawProfile(BaseModel):
     rating: int | None = None
     max_rating: int | None = None
     stars: int | None = None
+    global_rank: int | None = None
     profile_url: str

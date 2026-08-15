@@ -6,32 +6,13 @@ This module is a pure translation layer: it takes a CodeChefRawProfile
 Rules:
 - No network calls. No side effects.
 - Missing or unrated fields map to None (never 0).
-- Rank mapped to CodeChef star titles (e.g. '7 Star').
+- Rank is mapped to CodeChef global rank.
 """
 
 from app.integrations.coding.codechef.schemas import CodeChefRawProfile
 from app.integrations.coding.models import CodingProfile
 
 PLATFORM = "codechef"
-
-
-def _rating_to_star_rank(rating: int | None) -> str | None:
-    """Calculate CodeChef star tier from rating."""
-    if rating is None or rating <= 0:
-        return None
-    if rating >= 2500:
-        return "7 Star"
-    if rating >= 2200:
-        return "6 Star"
-    if rating >= 2000:
-        return "5 Star"
-    if rating >= 1800:
-        return "4 Star"
-    if rating >= 1600:
-        return "3 Star"
-    if rating >= 1400:
-        return "2 Star"
-    return "1 Star"
 
 
 def adapt(raw: CodeChefRawProfile) -> CodingProfile:
@@ -50,19 +31,11 @@ def adapt(raw: CodeChefRawProfile) -> CodingProfile:
         if cleaned:
             display_name = cleaned
 
-    # Current star rank
-    rank = None
-    if raw.stars and raw.stars > 0:
-        rank = f"{raw.stars} Star"
-    elif raw.rating:
-        rank = _rating_to_star_rank(raw.rating)
+    # Rank is the global rank (e.g. "9", "1") or None if inactive / unrated
+    rank = str(raw.global_rank) if raw.global_rank is not None else None
 
-    # Max star rank
+    # Max global rank is not tracked on CodeChef public profile page
     max_rank = None
-    if raw.max_rating:
-        max_rank = _rating_to_star_rank(raw.max_rating)
-    elif rank:
-        max_rank = rank
 
     return CodingProfile(
         platform=PLATFORM,

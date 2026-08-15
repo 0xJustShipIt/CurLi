@@ -167,6 +167,19 @@ class CodeChefClient:
                 if count > 0:
                     stars = count
 
+        # Global rank (e.g. 1, 9; ignore 'Inactive' or 'NA')
+        global_rank = None
+        rank_match = re.search(
+            r'href="/ratings/all"[^>]*>\s*<strong>\s*(\d+)\s*</strong>\s*</a>\s*Global Rank',
+            html,
+        )
+        if not rank_match:
+            rank_match = re.search(r"<strong>\s*(\d+)\s*</strong>\s*Global Rank", html)
+        if rank_match:
+            val = rank_match.group(1).strip()
+            if val.isdigit():
+                global_rank = int(val)
+
         # Avatar
         avatar_url = None
         avatar_match = re.search(
@@ -197,5 +210,6 @@ class CodeChefClient:
             rating=rating,
             max_rating=max_rating,
             stars=stars,
+            global_rank=global_rank,
             profile_url=canonical_profile_url,
         )
