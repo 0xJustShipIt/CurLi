@@ -202,7 +202,7 @@ CurLi/
 │   ├── tests/            → 82 offline tests
 │   └── scripts/          → Test runner + smoke tests
 ├── render.yaml           → Render deployment config
-├── .github/workflows/    → CI + keep-alive cron
+├── .github/              → CI, keep-alive, Dependabot, PR & issue templates
 ├── CONTRIBUTING.md       → How to contribute
 ├── CODE_OF_CONDUCT.md    → Community guidelines
 └── LICENSE               → MIT
@@ -291,7 +291,8 @@ Contributions are welcome! Whether it's a bug fix, new platform integration, or 
 
 1. Read the [**Contributing Guide**](CONTRIBUTING.md)
 2. Follow the [**Code of Conduct**](CODE_OF_CONDUCT.md)
-3. Fork → Branch → PR 🚀
+3. Use our [**Issue Templates**](https://github.com/0xJustShipIt/CurLi/issues/new/choose) ([Bug](.github/ISSUE_TEMPLATE/bug_report.yml) · [Feature](.github/ISSUE_TEMPLATE/feature_request.yml) · [New Platform](.github/ISSUE_TEMPLATE/new_platform.yml)) or [**PR Template**](.github/PULL_REQUEST_TEMPLATE.md)
+4. Fork → Branch → PR 🚀
 
 <br>
 

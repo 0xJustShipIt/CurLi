@@ -31,15 +31,20 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 ### 🐛 Report Bugs
 
 - Check [existing issues](https://github.com/0xJustShipIt/CurLi/issues) first to avoid duplicates
-- Use a clear and descriptive title
+- Use the [**Bug Report template**](.github/ISSUE_TEMPLATE/bug_report.yml) when opening an issue
 - Include steps to reproduce, expected behavior, and actual behavior
-- Mention your environment (OS, Python version)
+- Mention your environment (OS, Python version, or Live API)
 
 ### 💡 Suggest Features
 
-- Open an issue with the `enhancement` label
+- Use the [**Feature Request template**](.github/ISSUE_TEMPLATE/feature_request.yml)
 - Describe the feature and why it would be useful
 - If possible, outline a rough implementation approach
+
+### 🌐 Request or Add a New Platform
+
+- Use the [**New Platform Request template**](.github/ISSUE_TEMPLATE/new_platform.yml) to propose a platform (e.g., AtCoder, GitHub, HackerRank)
+- Want to build it yourself? Follow [Adding a New Platform](#adding-a-new-platform) below
 
 ### 🔧 Submit Code
 
@@ -210,7 +215,7 @@ All code must pass `ruff check` and `ruff format --check` before merging.
    git push origin feat/my-awesome-feature
    ```
 
-2. **Open a Pull Request** against `main` on the [upstream repo](https://github.com/0xJustShipIt/CurLi).
+2. **Open a Pull Request** against `main` on the [upstream repo](https://github.com/0xJustShipIt/CurLi). The [PR template](.github/PULL_REQUEST_TEMPLATE.md) will auto-populate with a checklist.
 
 3. **In the PR description:**
    - Describe what you changed and why
