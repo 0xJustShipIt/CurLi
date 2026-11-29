@@ -11,7 +11,7 @@ No API keys. No auth walls. No paid servers. Just `POST` a username and ship. �
 
 <br>
 
-<a href="https://backend-hqiz.onrender.com/docs"><img src="https://img.shields.io/badge/⚡_Fire_Up_Live_API-Swagger_UI-009688?style=for-the-badge" alt="Try Live API"></a>
+<a href="https://backend-hqiz.onrender.com/docs"><img src="https://img.shields.io/badge/⚡_Fire_Up_Live_API-Interactive_Docs-009688?style=for-the-badge" alt="Try Live API"></a>
 &nbsp;
 <img src="https://img.shields.io/badge/Hosting_Bill-$0%2Fmonth-brightgreen?style=for-the-badge" alt="Zero Dollar Hosting">
 

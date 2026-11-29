@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.api.v1 import coding as coding_v1
 from app.core.config import settings
-from app.core.docs_theme import render_caffeine_swagger_ui
+from app.core.docs_theme import render_api_docs
 from app.core.telemetry import BetterStackShipper
 from app.services.coding import ProfileTTLCache
 
@@ -21,7 +21,7 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)-8s %(name)s %(message)s",
 )
 
-# ── Tag metadata — kept short so Swagger stays uncluttered ───────────────────
+# ── Tag metadata ──────────────────────────────────────────────────────────────
 
 tags_metadata = [
     {
@@ -35,16 +35,6 @@ tags_metadata = [
         "description": "Service liveness check.",
     },
 ]
-
-_SWAGGER_UI_PARAMETERS = {
-    "deepLinking": True,
-    "displayRequestDuration": True,
-    "docExpansion": "list",
-    "filter": False,
-    "syntaxHighlight.theme": "monokai",
-    "tryItOutEnabled": True,
-    "defaultModelsExpandDepth": -1,
-}
 
 # ── Lifespan ──────────────────────────────────────────────────────────────────
 
@@ -153,18 +143,17 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/docs", include_in_schema=False)
-async def custom_swagger_ui() -> HTMLResponse:
-    """Serve the minimalist themed Swagger UI."""
-    return render_caffeine_swagger_ui(
+async def custom_api_docs() -> HTMLResponse:
+    """Serve minimalist Scalar API documentation."""
+    return render_api_docs(
         openapi_url=app.openapi_url or "/openapi.json",
         title=app.title,
-        swagger_ui_parameters=_SWAGGER_UI_PARAMETERS,
     )
 
 
 @app.get("/", include_in_schema=False)
 async def root() -> RedirectResponse:
-    """Redirect root URL to Swagger UI API documentation."""
+    """Redirect root URL to API documentation."""
     return RedirectResponse(url="/docs")
 
 

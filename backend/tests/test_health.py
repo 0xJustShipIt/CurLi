@@ -20,14 +20,16 @@ def test_root_redirects_to_docs(client: TestClient) -> None:
     assert response.headers["location"] == "/docs"
 
 
-def test_docs_serves_custom_swagger_ui(client: TestClient) -> None:
-    """Custom /docs should render cleanly with the minimalist espresso theme."""
+def test_docs_serves_scalar_api_reference(client: TestClient) -> None:
+    """Custom /docs should render Scalar API Reference with pastel caffeine colors."""
     response = client.get("/docs")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "--espresso-bg" in response.text
+    assert "@scalar/api-reference" in response.text
+    assert "Scalar.createApiReference" in response.text
+    assert "#faf4ec" in response.text
+    assert "Swagger" not in response.text
     assert "Dark Roast" not in response.text
-    assert '"defaultModelsExpandDepth": -1' in response.text
 
 
 def test_openapi_schema_loads(client: TestClient) -> None:

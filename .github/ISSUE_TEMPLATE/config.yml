@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: 📖 Backend API Documentation
     url: https://backend-hqiz.onrender.com/docs
-    about: Interactive Swagger UI for the live CurLi backend
+    about: Interactive API docs for the live CurLi backend
   - name: 🤝 Contributing Guide
     url: https://github.com/0xJustShipIt/CurLi/blob/main/CONTRIBUTING.md
     about: Read our setup, coding style, and PR guidelines before contributing

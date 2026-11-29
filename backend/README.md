@@ -13,7 +13,7 @@
 
 Fetches public competitive programming profiles from **Codeforces**, **LeetCode**, and **CodeChef**, normalizes them into a CurLi-owned schema, caches them in memory, and ships telemetry to Better Stack.
 
-**[📖 Play with Live Swagger UI](https://backend-hqiz.onrender.com/docs)**
+**[📖 Play with Live API Docs](https://backend-hqiz.onrender.com/docs)**
 
 ---
 
@@ -69,7 +69,7 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-Server spins up at **http://localhost:8000** — Swagger UI awaits at **http://localhost:8000/docs**.
+Server spins up at **http://localhost:8000** — interactive API docs await at **http://localhost:8000/docs**.
 
 ---
 
@@ -80,7 +80,7 @@ Server spins up at **http://localhost:8000** — Swagger UI awaits at **http://l
 | Method | URL | What It Does |
 |--------|-----|--------------|
 | `GET` | `/health` | Heartbeat check — returns `{"status": "ok"}` |
-| `GET` | `/docs` | Interactive Swagger UI |
+| `GET` | `/docs` | Interactive API docs (Scalar) |
 | `POST` | `/api/v1/coding/{platform}/preview` | Fetch a normalized profile |
 
 Where `{platform}` is one of: `codeforces`, `leetcode`, `codechef`.
