@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
   <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
   <img src="https://img.shields.io/badge/CodeChef-Live-5B4638?logo=codechef&logoColor=white" alt="CodeChef">
-  <img src="https://img.shields.io/badge/Tests-79%20passed-success" alt="Tests Passed">
+  <img src="https://img.shields.io/badge/Tests-82%20passed-success" alt="Tests Passed">
 </p>
 
 > **Your coding profile, at a glance.**

@@ -21,8 +21,10 @@ CurLi/
     ├── pyproject.toml                  # Dependencies (FastAPI, httpx, Pydantic) & Ruff/Pytest config
     ├── README.md                       # Detailed backend setup, API examples, architecture, CI docs
     ├── app/
-    │   ├── main.py                     # FastAPI app factory, lifespan HTTP pool & cache, CORS, /health, / -> /docs
-    │   ├── core/config.py              # Pydantic Settings (env vars for URLs, timeout, CORS, cache)
+    │   ├── main.py                     # FastAPI app factory, lifespan HTTP pool/cache/telemetry, CORS, /health, / -> /docs
+    │   ├── core/
+    │   │   ├── config.py               # Pydantic Settings (URLs, timeout, CORS, cache, Better Stack)
+    │   │   └── telemetry.py            # Non-blocking BetterStackShipper for API & deploy logs
     │   ├── api/v1/coding.py            # POST /api/v1/coding/{codeforces,leetcode,codechef}/preview
     │   ├── schemas/coding.py           # Public API schemas (CodingProfileRequest, CodingProfileResponse, ErrorResponse)
     │   ├── services/coding.py          # CodingService, ProfileTTLCache, & _PLATFORM_REGISTRY
@@ -41,6 +43,7 @@ CurLi/
         ├── test_health.py              # /health tests
         ├── test_coding_api.py          # API route tests (mocked CodingService)
         ├── test_coding_service.py      # Unit tests for ProfileTTLCache & CodingService caching
+        ├── test_telemetry.py           # Unit tests for BetterStackShipper
         └── integrations/coding/        # Unit tests for Codeforces, LeetCode, and CodeChef
 ```
 
@@ -61,11 +64,12 @@ CurLi/
 * **Parameterized Coding Route & API Parity**
   * `backend/app/api/v1/coding.py` consolidates all platform previews into `POST /api/v1/coding/{platform}/preview` (`SupportedPlatform = Literal["codeforces", "leetcode", "codechef"]`).
 * **Testing & Code Quality**
-  * `pytest -q` passes **79 tests** offline (including Codeforces, LeetCode, CodeChef, and unsupported-platform API validation).
-  * `ruff check .` and `ruff format --check .` pass cleanly across all 47 files.
-* **CI/CD & Deployment**
+  * `pytest -q` passes **82 tests** offline (including Codeforces, LeetCode, CodeChef, unsupported-platform API validation, cache, and telemetry tests).
+  * `ruff check .` and `ruff format --check .` pass cleanly across all 49 files.
+* **Observability, CI/CD & Deployment**
   * `.github/workflows/backend-ci.yml` runs Ruff + Pytest on pushes and PRs.
   * `backend/Dockerfile` + `render.yaml` deploy the backend to Render, with `.github/workflows/render-keepalive.yml` pinging `/health`.
+  * **Better Stack Telemetry & Uptime:** `BetterStackShipper` (`backend/app/core/telemetry.py`) and `track_requests` middleware ship structured `api_request` and `deploy_boot` events to Better Stack; live uptime monitors track `/health` and all 3 `/preview` endpoints with status badges in `README.md`.
 
 ---
 
