@@ -12,3 +12,7 @@ services:
         value: production
       - key: CODEFORCES_BASE_URL
         value: https://codeforces.com/api
+      - key: LEETCODE_GRAPHQL_URL
+        value: https://leetcode.com/graphql
+      - key: CODECHEF_BASE_URL
+        value: https://www.codechef.com

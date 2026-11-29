@@ -1,10 +1,11 @@
 """CurLi Backend Unified Test Runner.
 
-Executes all 3 core automated test stages:
+Executes all 5 automated verification stages:
   Stage 1: Code Quality & Linting (ruff check & format)
   Stage 2: LeetCode Platform Tests (unit & API)
   Stage 3: Codeforces Platform Tests (unit & API)
-  Stage 4: Full Health & Regression Suite
+  Stage 4: CodeChef Platform Tests (unit & API)
+  Stage 5: Full Health & Regression Suite
 
 Usage:
     python scripts/run_tests.py

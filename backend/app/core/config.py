@@ -32,5 +32,12 @@ class Settings(BaseSettings):
     http_timeout_seconds: float = 10.0
     http_user_agent: str = "CurLi/0.1 (https://github.com/0xJustShipIt/CurLi)"
 
+    # CORS
+    cors_allow_origins: list[str] = ["*"]
+
+    # Profile cache
+    profile_cache_ttl_seconds: float = 300.0
+    profile_cache_max_size: int = 512
+
 
 settings = Settings()

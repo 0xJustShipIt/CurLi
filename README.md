@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
   <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
   <img src="https://img.shields.io/badge/CodeChef-Live-5B4638?logo=codechef&logoColor=white" alt="CodeChef">
+  <img src="https://img.shields.io/badge/Tests-78%20passed-success" alt="Tests Passed">
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
 </p>
 
@@ -18,7 +19,7 @@ CurLi aggregates public coding profiles from platforms like **Codeforces**, **Le
 
 | Module | Description | Platforms Supported |
 |--------|-------------|---------------------|
-| [`backend/`](backend/README.md) | FastAPI service — Codeforces, LeetCode, & CodeChef integrations, REST API, CI | Codeforces, LeetCode, CodeChef |
+| [`backend/`](backend/README.md) | FastAPI service — Codeforces, LeetCode, & CodeChef integrations, TTL cache, CORS, REST API, CI | Codeforces, LeetCode, CodeChef |
 
 ## Getting started
 

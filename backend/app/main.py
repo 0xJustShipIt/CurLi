@@ -1,11 +1,17 @@
 """CurLi FastAPI application factory."""
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app.api.v1 import coding as coding_v1
+from app.core.config import settings
+from app.services.coding import ProfileTTLCache
 
 logging.basicConfig(
     level=logging.INFO,
@@ -30,9 +36,28 @@ tags_metadata = [
     },
 ]
 
+# ── Lifespan ──────────────────────────────────────────────────────────────────
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Manage shared application resources (HTTP connection pool & profile cache)."""
+    app.state.profile_cache = ProfileTTLCache(
+        ttl_seconds=settings.profile_cache_ttl_seconds,
+        max_size=settings.profile_cache_max_size,
+    )
+    async with httpx.AsyncClient(
+        headers={"User-Agent": settings.http_user_agent},
+        timeout=settings.http_timeout_seconds,
+    ) as http_client:
+        app.state.http_client = http_client
+        yield
+
+
 # ── App ───────────────────────────────────────────────────────────────────────
 
 app = FastAPI(
+    lifespan=lifespan,
     title="CurLi API",
     summary="Your coding profile, at a glance.",
     description="""
@@ -114,6 +139,15 @@ All errors return a consistent body:
     },
 )
 
+# ── Middleware ────────────────────────────────────────────────────────────────
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_allow_origins,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 
@@ -137,7 +171,7 @@ async def health() -> dict[str, str]:
 
 @app.get("/", include_in_schema=False)
 async def root() -> RedirectResponse:
-    """Redirect root URL to ReDoc API documentation."""
+    """Redirect root URL to Swagger UI API documentation."""
     return RedirectResponse(url="/docs")
 
 

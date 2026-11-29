@@ -6,7 +6,8 @@
   <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
   <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
-  <img src="https://img.shields.io/badge/Tests-53%20passed-success" alt="Tests Passed">
+  <img src="https://img.shields.io/badge/CodeChef-Live-5B4638?logo=codechef&logoColor=white" alt="CodeChef">
+  <img src="https://img.shields.io/badge/Tests-78%20passed-success" alt="Tests Passed">
 </p>
 
 > **Your coding profile, at a glance.**
@@ -66,7 +67,6 @@ The interactive API documentation is available at:
 | URL | Description |
 |-----|-------------|
 | `GET /health` | Health check |
-| `GET /redoc` | ReDoc API documentation (primary demo interface) |
 | `GET /docs` | Swagger UI |
 | `POST /api/v1/coding/codeforces/preview` | Fetch a normalized Codeforces profile |
 | `POST /api/v1/coding/leetcode/preview` | Fetch a normalized LeetCode profile |
@@ -212,6 +212,9 @@ The service reads settings from environment variables (or a `.env` file, **never
 | `CODECHEF_BASE_URL` | `https://www.codechef.com` | CodeChef base URL |
 | `HTTP_TIMEOUT_SECONDS` | `10.0` | HTTP client timeout |
 | `HTTP_USER_AGENT` | `CurLi/0.1 ...` | User-Agent sent to upstream APIs |
+| `CORS_ALLOW_ORIGINS` | `["*"]` | Allowed CORS origins (JSON list) |
+| `PROFILE_CACHE_TTL_SECONDS` | `300.0` | In-memory profile cache TTL (`0` disables) |
+| `PROFILE_CACHE_MAX_SIZE` | `512` | Max cached profiles in memory |
 
 No API keys or authentication credentials are required — public endpoints are used.
 
@@ -288,11 +291,11 @@ When you're ready for a public deployment, suitable options include:
 - **[Fly.io](https://fly.io)** — container-based, great for FastAPI
 - **Google Cloud Run / AWS App Runner** — serverless containers
 
-An optional `Dockerfile` can be added when a deployment target is chosen.
+Containerized deployment is configured via [`backend/Dockerfile`](Dockerfile) and [`render.yaml`](../render.yaml).
 
-> **Important:** Codeforces enforces per-IP API rate limits. The current implementation
-> makes one API call per request. Add an in-process TTL cache or Redis before deploying
-> to a high-traffic environment.
+> **Note:** An in-process bounded TTL cache (`PROFILE_CACHE_TTL_SECONDS`) is enabled by default to
+> reduce upstream API calls (e.g., Codeforces per-IP rate limits). For multi-instance deployments,
+> back this with Redis.
 
 ### Render Keep-Alive Workflow
 

@@ -10,6 +10,7 @@ Responsibilities:
 
 import logging
 import re
+from html.parser import HTMLParser
 
 import httpx
 
@@ -30,6 +31,114 @@ _HOME_URLS = (
     "https://codechef.com",
     "http://codechef.com",
 )
+
+
+class _CodeChefHTMLParser(HTMLParser):
+    """Structured HTML parser for CodeChef public user profile pages."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.has_h1 = False
+        self.has_rating = False
+        self.display_name: str | None = None
+        self.actual_username: str | None = None
+        self.rating: int | None = None
+        self.max_rating: int | None = None
+        self.stars: int | None = None
+        self.global_rank: int | None = None
+        self.avatar_src: str | None = None
+
+        self._stack: list[tuple[str, set[str]]] = []
+        self._captures: list[tuple[str, int, list[str]]] = []
+        self._in_rating_ranks = False
+        self._ranks_depth = 0
+        self._last_strong_digits: int | None = None
+
+    def _has_ancestor_class(self, class_name: str) -> bool:
+        return any(class_name in classes for _, classes in self._stack)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        classes = set((attr_map.get("class") or "").split())
+        self._stack.append((tag, classes))
+
+        if tag == "h1" and "h2-style" in classes:
+            self.has_h1 = True
+            self._start_capture("display_name")
+        elif tag == "span" and "m-username--link" in classes:
+            self._start_capture("username")
+        elif tag == "div" and ("rating-header" in classes or "rating-number" in classes):
+            self.has_rating = True
+            if "rating-number" in classes:
+                self._start_capture("rating")
+            elif "rating-header" in classes:
+                self._start_capture("rating_header")
+        elif tag == "div" and "rating-star" in classes:
+            self._start_capture("rating_star")
+        elif tag == "span" and "rating" in classes and self.stars is None:
+            self._start_capture("rating_span")
+        elif tag == "div" and "rating-ranks" in classes:
+            self._in_rating_ranks = True
+            self._ranks_depth = len(self._stack)
+        elif tag == "strong" and self._in_rating_ranks:
+            self._start_capture("rank_strong")
+        elif tag == "img" and self.avatar_src is None:
+            if self._has_ancestor_class("user-details-container") or self._has_ancestor_class(
+                "user-image"
+            ):
+                src = (attr_map.get("src") or "").strip()
+                if src and not src.endswith("ajax-loader.gif"):
+                    self.avatar_src = src
+
+    def handle_endtag(self, tag: str) -> None:
+        while self._captures and self._captures[-1][1] == len(self._stack):
+            target, _, buf = self._captures.pop()
+            self._finish_capture(target, "".join(buf).strip())
+
+        if self._in_rating_ranks and len(self._stack) == self._ranks_depth:
+            self._in_rating_ranks = False
+
+        if self._stack:
+            self._stack.pop()
+
+    def handle_data(self, data: str) -> None:
+        for _, _, buf in self._captures:
+            buf.append(data)
+        if self._in_rating_ranks and "Global Rank" in data and self._last_strong_digits is not None:
+            if self.global_rank is None:
+                self.global_rank = self._last_strong_digits
+            self._last_strong_digits = None
+
+    def _start_capture(self, target: str) -> None:
+        self._captures.append((target, len(self._stack), []))
+
+    def _finish_capture(self, target: str, text: str) -> None:
+        if target == "display_name" and text:
+            self.display_name = text
+        elif target == "username" and text:
+            self.actual_username = text
+        elif target == "rating" and text.isdigit():
+            self.rating = int(text)
+        elif target == "rating_header":
+            match = re.search(
+                r"Highest Rating\s*\(?(?:Highest Rating\s*)?(\d+)\)?",
+                text,
+                re.IGNORECASE,
+            )
+            if match:
+                val = int(match.group(1))
+                if val > 0:
+                    self.max_rating = val
+        elif target == "rating_span":
+            match = re.match(r"(\d+)\s*★", text)
+            if match:
+                self.stars = int(match.group(1))
+        elif target == "rating_star":
+            count = text.count("★")
+            if count > 0:
+                self.stars = count
+        elif target == "rank_strong":
+            self._last_strong_digits = int(text) if text.isdigit() else None
 
 
 class CodeChefClient:
@@ -110,106 +219,43 @@ class CodeChefClient:
         return self._extract_raw_profile(username, html)
 
     def _extract_raw_profile(self, username: str, html: str) -> CodeChefRawProfile:
-        """Parse raw HTML into CodeChefRawProfile."""
-        # Detect missing user container
-        has_h1 = '<h1 class="h2-style">' in html
-        has_rating = '<div class="rating-header' in html or '<div class="rating-number">' in html
+        """Parse raw HTML into CodeChefRawProfile using a structured HTML parser."""
+        parser = _CodeChefHTMLParser()
+        parser.feed(html)
+        parser.close()
 
-        if not has_h1 and not has_rating:
+        if not parser.has_h1 and not parser.has_rating:
             logger.info("Missing profile elements in CodeChef HTML for username=%r", username)
             raise PlatformUserNotFound(PLATFORM, username)
 
-        # Display name
-        display_name = None
-        name_match = re.search(r'<h1 class="h2-style">([^<]+)</h1>', html)
-        if name_match:
-            display_name = name_match.group(1).strip() or None
+        actual_username = parser.actual_username or username
 
-        # Actual username from page if available (e.g. case-corrected or canonical)
-        actual_username = username
-        user_match = re.search(r"<span class=['\"]m-username--link['\"]>([^<]+)</span>", html)
-        if user_match:
-            cand = user_match.group(1).strip()
-            if cand:
-                actual_username = cand
+        avatar_url = parser.avatar_src
+        if avatar_url and avatar_url.startswith("/"):
+            avatar_url = f"{self._base_url}{avatar_url}"
 
-        # Current rating
-        rating = None
-        rating_match = re.search(r'<div class="rating-number">([^<]+)</div>', html)
-        if rating_match:
-            val = rating_match.group(1).strip()
-            if val.isdigit():
-                rating = int(val)
-
-        # Highest rating
-        max_rating = None
-        highest_match = re.search(
-            r"Highest Rating\s*<small>\(Highest Rating\s*(\d+)\)</small>",
-            html,
-            re.IGNORECASE,
-        )
-        if not highest_match:
-            highest_match = re.search(r"Highest Rating\s*(\d+)", html, re.IGNORECASE)
-        if highest_match:
-            mval = int(highest_match.group(1).strip())
-            if mval > 0:
-                max_rating = mval
-
-        # Stars count (e.g. 7★)
-        stars = None
-        star_match = re.search(r"<span class=['\"]rating['\"][^>]*>(\d+)&#9733;</span>", html)
-        if star_match:
-            stars = int(star_match.group(1))
-        else:
-            star_div = re.search(r'<div class="rating-star">(.*?)</div>', html, re.DOTALL)
-            if star_div:
-                count = star_div.group(1).count("&#9733;")
-                if count > 0:
-                    stars = count
-
-        # Global rank (e.g. 1, 9; ignore 'Inactive' or 'NA')
-        global_rank = None
-        rank_match = re.search(
-            r'href="/ratings/all"[^>]*>\s*<strong>\s*(\d+)\s*</strong>\s*</a>\s*Global Rank',
-            html,
-        )
-        if not rank_match:
-            rank_match = re.search(r"<strong>\s*(\d+)\s*</strong>\s*Global Rank", html)
-        if rank_match:
-            val = rank_match.group(1).strip()
-            if val.isdigit():
-                global_rank = int(val)
-
-        # Avatar
-        avatar_url = None
-        avatar_match = re.search(
-            r'<div class="user-details-container"[^>]*>.*?<img[^>]*src="([^"]+)"',
-            html,
-            re.DOTALL,
-        )
-        if not avatar_match:
-            avatar_match = re.search(
-                r'<div class="user-image"[^>]*>.*?<img[^>]*src="([^"]+)"',
+        # Fallback for Highest Rating if it appears outside .rating-header
+        max_rating = parser.max_rating
+        if max_rating is None:
+            highest_match = re.search(
+                r"Highest Rating\s*\(?(?:Highest Rating\s*)?(\d+)\)?",
                 html,
-                re.DOTALL,
+                re.IGNORECASE,
             )
-        if avatar_match:
-            cand_url = avatar_match.group(1).strip()
-            if cand_url and not cand_url.endswith("ajax-loader.gif"):
-                if cand_url.startswith("/"):
-                    avatar_url = f"{self._base_url}{cand_url}"
-                else:
-                    avatar_url = cand_url
+            if highest_match:
+                mval = int(highest_match.group(1))
+                if mval > 0:
+                    max_rating = mval
 
         canonical_profile_url = f"{self._base_url}/users/{actual_username}"
 
         return CodeChefRawProfile(
             username=actual_username,
-            display_name=display_name,
+            display_name=parser.display_name,
             avatar_url=avatar_url,
-            rating=rating,
+            rating=parser.rating,
             max_rating=max_rating,
-            stars=stars,
-            global_rank=global_rank,
+            stars=parser.stars,
+            global_rank=parser.global_rank,
             profile_url=canonical_profile_url,
         )

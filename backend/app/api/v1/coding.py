@@ -2,6 +2,8 @@
 
 Routes defined here:
     POST /api/v1/coding/codeforces/preview
+    POST /api/v1/coding/leetcode/preview
+    POST /api/v1/coding/codechef/preview
 """
 
 import logging
@@ -28,6 +30,48 @@ _RESPONSES = {
     502: {"model": ErrorResponse, "description": "Upstream platform error."},
     504: {"model": ErrorResponse, "description": "Upstream platform timed out."},
 }
+
+
+async def _fetch_profile_or_raise(
+    service: CodingService,
+    platform: str,
+    username: str,
+) -> CodingProfileResponse:
+    """Fetch a normalized profile and translate integration errors into HTTPExceptions."""
+    try:
+        profile = await service.fetch_profile(platform, username)
+    except PlatformUserNotFound as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": "user_not_found", "message": str(exc)},
+        ) from exc
+    except PlatformBadRequest as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": "bad_request", "message": str(exc)},
+        ) from exc
+    except PlatformTimeout as exc:
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail={"error": "upstream_timeout", "message": str(exc)},
+        ) from exc
+    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "upstream_error", "message": str(exc)},
+        ) from exc
+    except Exception:
+        logger.exception(
+            "Unexpected error fetching %s profile for username=%r",
+            platform,
+            username,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"error": "internal_error", "message": "An unexpected error occurred."},
+        ) from None
+
+    return CodingProfileResponse(**profile.model_dump())
 
 
 @router.post(
@@ -57,39 +101,7 @@ async def preview_codeforces_profile(
     service: CodingService = Depends(get_coding_service),
 ) -> CodingProfileResponse:
     """Preview a Codeforces user's normalized coding profile."""
-    try:
-        profile = await service.fetch_profile("codeforces", request.username)
-    except PlatformUserNotFound as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={"error": "user_not_found", "message": str(exc)},
-        ) from exc
-    except PlatformBadRequest as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": "bad_request", "message": str(exc)},
-        ) from exc
-    except PlatformTimeout as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail={"error": "upstream_timeout", "message": str(exc)},
-        ) from exc
-    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={"error": "upstream_error", "message": str(exc)},
-        ) from exc
-    except Exception:
-        logger.exception(
-            "Unexpected error fetching Codeforces profile for username=%r",
-            request.username,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={"error": "internal_error", "message": "An unexpected error occurred."},
-        ) from None
-
-    return CodingProfileResponse(**profile.model_dump())
+    return await _fetch_profile_or_raise(service, "codeforces", request.username)
 
 
 @router.post(
@@ -118,39 +130,7 @@ async def preview_leetcode_profile(
     service: CodingService = Depends(get_coding_service),
 ) -> CodingProfileResponse:
     """Preview a LeetCode user's normalized coding profile."""
-    try:
-        profile = await service.fetch_profile("leetcode", request.username)
-    except PlatformUserNotFound as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={"error": "user_not_found", "message": str(exc)},
-        ) from exc
-    except PlatformBadRequest as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": "bad_request", "message": str(exc)},
-        ) from exc
-    except PlatformTimeout as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail={"error": "upstream_timeout", "message": str(exc)},
-        ) from exc
-    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={"error": "upstream_error", "message": str(exc)},
-        ) from exc
-    except Exception:
-        logger.exception(
-            "Unexpected error fetching LeetCode profile for username=%r",
-            request.username,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={"error": "internal_error", "message": "An unexpected error occurred."},
-        ) from None
-
-    return CodingProfileResponse(**profile.model_dump())
+    return await _fetch_profile_or_raise(service, "leetcode", request.username)
 
 
 @router.post(
@@ -179,36 +159,4 @@ async def preview_codechef_profile(
     service: CodingService = Depends(get_coding_service),
 ) -> CodingProfileResponse:
     """Preview a CodeChef user's normalized coding profile."""
-    try:
-        profile = await service.fetch_profile("codechef", request.username)
-    except PlatformUserNotFound as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={"error": "user_not_found", "message": str(exc)},
-        ) from exc
-    except PlatformBadRequest as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": "bad_request", "message": str(exc)},
-        ) from exc
-    except PlatformTimeout as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail={"error": "upstream_timeout", "message": str(exc)},
-        ) from exc
-    except (PlatformUnavailable, PlatformInvalidResponse) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={"error": "upstream_error", "message": str(exc)},
-        ) from exc
-    except Exception:
-        logger.exception(
-            "Unexpected error fetching CodeChef profile for username=%r",
-            request.username,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={"error": "internal_error", "message": "An unexpected error occurred."},
-        ) from None
-
-    return CodingProfileResponse(**profile.model_dump())
+    return await _fetch_profile_or_raise(service, "codechef", request.username)
