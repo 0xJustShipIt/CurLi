@@ -16,3 +16,7 @@ services:
         value: https://leetcode.com/graphql
       - key: CODECHEF_BASE_URL
         value: https://www.codechef.com
+      - key: BETTERSTACK_SOURCE_TOKEN
+        sync: false
+      - key: BETTERSTACK_INGESTING_HOST
+        value: s2856780.us-west-2a.betterstackdata.com

@@ -1,16 +1,18 @@
 """CurLi FastAPI application factory."""
 
 import logging
-from collections.abc import AsyncIterator
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app.api.v1 import coding as coding_v1
 from app.core.config import settings
+from app.core.telemetry import BetterStackShipper
 from app.services.coding import ProfileTTLCache
 
 logging.basicConfig(
@@ -41,7 +43,7 @@ tags_metadata = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Manage shared application resources (HTTP connection pool & profile cache)."""
+    """Manage shared application resources (HTTP connection pool, cache & telemetry)."""
     app.state.profile_cache = ProfileTTLCache(
         ttl_seconds=settings.profile_cache_ttl_seconds,
         max_size=settings.profile_cache_max_size,
@@ -51,7 +53,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         timeout=settings.http_timeout_seconds,
     ) as http_client:
         app.state.http_client = http_client
-        yield
+        telemetry = BetterStackShipper(
+            http_client=http_client,
+            source_token=settings.betterstack_source_token,
+            ingesting_host=settings.betterstack_ingesting_host,
+            env=settings.curli_env,
+            git_commit=settings.render_git_commit,
+        )
+        app.state.telemetry = telemetry
+        telemetry.emit("CurLi backend started", event="deploy_boot")
+        try:
+            yield
+        finally:
+            await telemetry.flush()
 
 
 # ── App ───────────────────────────────────────────────────────────────────────
@@ -147,6 +161,37 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def track_requests(
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+) -> Response:
+    """Emit structured API call telemetry to Better Stack when configured."""
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+
+    telemetry: BetterStackShipper | None = getattr(request.app.state, "telemetry", None)
+    if telemetry is not None and telemetry.enabled:
+        path = request.url.path
+        parts = path.strip("/").split("/")
+        platform = parts[3] if len(parts) == 5 and parts[:3] == ["api", "v1", "coding"] else None
+        level = "ERROR" if response.status_code >= 500 else "INFO"
+        telemetry.emit(
+            f"{request.method} {path} -> {response.status_code} ({duration_ms}ms)",
+            level=level,
+            event="api_request",
+            method=request.method,
+            path=path,
+            status_code=response.status_code,
+            duration_ms=duration_ms,
+            **({"platform": platform} if platform else {}),
+        )
+
+    return response
+
 
 # ── Health ────────────────────────────────────────────────────────────────────
 

@@ -39,5 +39,10 @@ class Settings(BaseSettings):
     profile_cache_ttl_seconds: float = 300.0
     profile_cache_max_size: int = 512
 
+    # Better Stack (Logs & Deploy Telemetry)
+    betterstack_source_token: str | None = None
+    betterstack_ingesting_host: str = "in.logs.betterstack.com"
+    render_git_commit: str | None = None
+
 
 settings = Settings()

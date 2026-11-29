@@ -215,6 +215,8 @@ The service reads settings from environment variables (or a `.env` file, **never
 | `CORS_ALLOW_ORIGINS` | `["*"]` | Allowed CORS origins (JSON list) |
 | `PROFILE_CACHE_TTL_SECONDS` | `300.0` | In-memory profile cache TTL (`0` disables) |
 | `PROFILE_CACHE_MAX_SIZE` | `512` | Max cached profiles in memory |
+| `BETTERSTACK_SOURCE_TOKEN` | `None` | Optional Better Stack source token (enables log & deploy shipping) |
+| `BETTERSTACK_INGESTING_HOST` | `in.logs.betterstack.com` | Better Stack log ingestion host |
 
 No API keys or authentication credentials are required — public endpoints are used.
 
