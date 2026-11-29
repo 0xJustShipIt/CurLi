@@ -1,23 +1,26 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/CurLi-Competitive%20Programming%20Profiles-blueviolet?style=for-the-badge" alt="CurLi">
+<img src="https://img.shields.io/badge/CurLi-One_API_To_Rule_Them_All-blueviolet?style=for-the-badge" alt="CurLi">
 
 # CurLi
 
-### One API. Every Competitive Programmer. All Platforms.
+### One API. Every Competitive Programmer. Zero Cost. 💸
 
-Fetch profiles from **Codeforces**, **LeetCode** & **CodeChef** — normalized into a single JSON schema.<br>
-No API keys. No auth. Just `POST` a username.
+Fetch profiles from **Codeforces**, **LeetCode** & **CodeChef** — normalized into one clean JSON schema.<br>
+No API keys. No auth walls. No paid servers. Just `POST` a username and ship. 🚀
 
 <br>
 
-<a href="https://backend-hqiz.onrender.com/docs"><img src="https://img.shields.io/badge/🚀_Try_Live_API-Swagger_UI-009688?style=for-the-badge" alt="Try Live API"></a>
+<a href="https://backend-hqiz.onrender.com/docs"><img src="https://img.shields.io/badge/⚡_Fire_Up_Live_API-Swagger_UI-009688?style=for-the-badge" alt="Try Live API"></a>
+&nbsp;
+<img src="https://img.shields.io/badge/Hosting_Bill-$0%2Fmonth-brightgreen?style=for-the-badge" alt="Zero Dollar Hosting">
 
 <br><br>
 
 <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
 <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg" alt="Render Keep-Alive"></a>
 <img src="https://img.shields.io/badge/Tests-82%20passed-success" alt="Tests Passed">
+<img src="https://img.shields.io/badge/Infra-100%25%20Free--Tier-ff69b4" alt="100% Free-Tier">
 <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
 
 <br>
@@ -45,15 +48,16 @@ No API keys. No auth. Just `POST` a username.
 
 <br>
 
-## 💡 The Idea
+## 💡 Why CurLi Exists
 
-> *"I check Codeforces for rating, LeetCode for problems solved, CodeChef for stars, GitHub for contributions... why isn't there ONE place for all of this?"*
+> *"Checking Codeforces for rating, LeetCode for streak, CodeChef for stars, GitHub for commits... tab-switching is cardio nobody asked for."*
 
-**CurLi** solves that. Today it's an API. Tomorrow it's a full app with leaderboards, streaks, and 1v1 challenges.
+**CurLi** brings your whole coding identity under one roof.<br>
+Today it's a fast, normalized REST API. Next up? A **Flutter app** with cross-platform leaderboards, universal solve streaks, deep GitHub tracking, and **1v1 coding duels**. ⚔️
 
 <br>
 
-## ⚡ See It in Action
+## ⚡ Try It Right Now (Seriously, Copy-Paste This)
 
 ```bash
 curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/codeforces/preview \
@@ -61,7 +65,7 @@ curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/codeforces/previ
   -d '{"username": "Benq"}'
 ```
 
-Every platform returns the **exact same shape** — swap `codeforces` for `leetcode` or `codechef`:
+Every platform replies in the **exact same dialect** — swap `codeforces` for `leetcode` or `codechef`:
 
 ```json
 {
@@ -78,7 +82,7 @@ Every platform returns the **exact same shape** — swap `codeforces` for `leetc
 ```
 
 <details>
-<summary><b>🟧 LeetCode Example</b></summary>
+<summary><b>🟧 Peek at LeetCode Response</b></summary>
 <br>
 
 ```bash
@@ -102,7 +106,7 @@ curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/leetcode/preview
 </details>
 
 <details>
-<summary><b>⭐ CodeChef Example</b></summary>
+<summary><b>⭐ Peek at CodeChef Response</b></summary>
 <br>
 
 ```bash
@@ -131,7 +135,29 @@ curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview
 
 <br>
 
-## 🟢 Service Status
+## 💸 Built on $0 — The Free-Tier Stack
+
+> **No VC money. No credit card burned. No paid APIs.**<br>
+> Everything powering CurLi — from code to cloud to monitoring — runs **100% on free tiers** (and will stay that way unless someone sponsors the project 💜).
+
+| Layer | Powered By | Plan / Cost |
+|:------|:-----------|:-----------:|
+| **API Hosting** | [Render](https://render.com) (Docker) | Free Tier (`$0`) |
+| **Uptime & Logs** | [Better Stack](https://betterstack.com) | Free Tier (`$0`) |
+| **CI/CD & Keep-Alive** | GitHub Actions | Free Tier (`$0`) |
+| **Data Sources** | CF REST · LC GraphQL · CC Public HTML | Public (`$0`) |
+| **Caching** | Bounded In-Memory TTL Cache | Built-in (`$0`) |
+| **Future Auth / DB** | Firebase / Supabase / Free-tier Postgres & Redis | Free Tier (`$0`) |
+
+<sub>*(Note: Render's free tier naps after 15 min of silence, so if a cold start ever takes ~30s, send coffee — or sponsor an always-on instance! ☕)*</sub>
+
+<br>
+
+---
+
+<br>
+
+## 🟢 Live Service Pulse
 
 | Endpoint | Status | Check Interval |
 |:---------|:------:|:--------------:|
@@ -140,7 +166,7 @@ curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview
 | LeetCode — `/preview` | [![Status](https://incidents.betterstack.com/status-badges/v1/monitor/35zth.svg)](https://incidents.betterstack.com/?utm_source=status_badge) | every 5 min |
 | CodeChef — `/preview` | [![Status](https://incidents.betterstack.com/status-badges/v1/monitor/35ztk.svg)](https://incidents.betterstack.com/?utm_source=status_badge) | every 5 min |
 
-> Monitored 24/7 by [Better Stack](https://betterstack.com). Alerts via email on downtime.
+> Watched 24/7 by [Better Stack](https://betterstack.com) — if anything blinks, we know immediately.
 
 <br>
 
@@ -148,19 +174,21 @@ curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview
 
 <br>
 
-## 🚀 Quick Start
+## 🚀 Spin It Up Locally (60 Seconds)
 
 ```bash
 git clone https://github.com/0xJustShipIt/CurLi.git
 cd CurLi/backend
 
 python -m venv .venv
-# Windows:  .venv\Scripts\activate
+# Windows:      .venv\Scripts\activate
 # macOS/Linux:  source .venv/bin/activate
 
 pip install -e ".[dev]"
 uvicorn app.main:app --reload      # → http://localhost:8000/docs
 ```
+
+No `.env` gymnastics. No Docker required locally. No database to install.
 
 > 📖 Full setup, config, and deployment docs → [**Backend README**](backend/README.md)
 
@@ -170,7 +198,7 @@ uvicorn app.main:app --reload      # → http://localhost:8000/docs
 
 <br>
 
-## 🏗️ How It Works
+## 🏗️ Under the Hood
 
 ```
                     ┌─────────────────────────────────────┐
@@ -193,18 +221,18 @@ uvicorn app.main:app --reload      # → http://localhost:8000/docs
 
 <br>
 
-## 📂 Repo Structure
+## 📂 Repo Map
 
 ```
 CurLi/
 ├── backend/              → FastAPI service (the brain)
-│   ├── app/              → Routes, services, integrations
-│   ├── tests/            → 82 offline tests
-│   └── scripts/          → Test runner + smoke tests
-├── render.yaml           → Render deployment config
-├── .github/              → CI, keep-alive, Dependabot, PR & issue templates
-├── CONTRIBUTING.md       → How to contribute
-├── CODE_OF_CONDUCT.md    → Community guidelines
+│   ├── app/              → Routes, services, platform integrations
+│   ├── tests/            → 82 offline tests (zero network flake)
+│   └── scripts/          → 5-stage test runner + live smoke scripts
+├── .github/              → CI, keep-alive cron, Dependabot, PR & issue templates
+├── render.yaml           → Render Docker blueprint (free plan)
+├── CONTRIBUTING.md       → How to jump in & ship PRs
+├── CODE_OF_CONDUCT.md    → Be cool to each other
 └── LICENSE               → MIT
 ```
 
@@ -214,14 +242,14 @@ CurLi/
 
 <br>
 
-## 🗺️ Roadmap
+## 🗺️ The Master Plan
 
 <table>
 <tr><td>
 
-### ✅ Phase 1 — API Foundation <sub><sup>DONE</sup></sub>
+### ✅ Phase 1 — API Foundation <sub><sup>SHIPPED</sup></sub>
 
-The backend is live and production-ready.
+Live, tested, monitored, and costing `$0`.
 
 - [x] Codeforces integration (REST API)
 - [x] LeetCode integration (GraphQL)
@@ -235,37 +263,37 @@ The backend is live and production-ready.
 
 </td><td>
 
-### 🔨 Phase 2 — Expand & Connect <sub><sup>NEXT</sup></sub>
+### 🔨 Phase 2 — Expand & Connect <sub><sup>UP NEXT</sup></sub>
 
-More platforms, persistent data, auth.
+More platforms, persistent data, zero paid infra.
 
 - [ ] **GitHub integration** — repos, contributions, streaks, languages
 - [ ] Cross-platform aggregated endpoint
-- [ ] User accounts (Firebase / Supabase auth)
-- [ ] PostgreSQL for user data & history
-- [ ] Redis distributed cache
+- [ ] User accounts (Firebase / Supabase free-tier auth)
+- [ ] Free-tier PostgreSQL for user data & history
+- [ ] Free-tier Redis cache (when scaling)
 
 </td></tr>
 <tr><td>
 
-### 📱 Phase 3 — Flutter App <sub><sup>PLANNED</sup></sub>
+### 📱 Phase 3 — Flutter App <sub><sup>THE ENDGAME</sup></sub>
 
-The main product — a full mobile + web app.
+One app every competitive programmer opens daily.
 
 - [ ] Flutter (iOS + Android + Web) — single codebase
 - [ ] Unified dashboard — all stats at a glance
 - [ ] **🏆 Cross-platform leaderboards**
-- [ ] **🔥 Solve streaks** across all platforms
-- [ ] **🐙 GitHub deep tracking**
-- [ ] **⚔️ 1v1 Challenges** — timed head-to-head
-- [ ] Shareable profile cards
+- [ ] **🔥 Universal solve streaks** across all platforms
+- [ ] **🐙 Deep GitHub tracking**
+- [ ] **⚔️ 1v1 Challenges** — random question, timed duel
+- [ ] Shareable flex cards
 - [ ] Push notifications
 
 </td><td>
 
-### 🚀 Phase 4 — Social & Gamification <sub><sup>FUTURE</sup></sub>
+### 🚀 Phase 4 — Social & Gamification <sub><sup>LATER</sup></sub>
 
-Make it sticky and competitive.
+Turn grinding into a multiplayer game.
 
 - [ ] Friends & following system
 - [ ] Global + friends-only leaderboards
@@ -277,7 +305,7 @@ Make it sticky and competitive.
 </td></tr>
 </table>
 
-> 📋 Detailed feature specs → [**PROJECT_STATUS.md**](PROJECT_STATUS.md)
+> 📋 Want the deep technical breakdown? Read [**PROJECT_STATUS.md**](PROJECT_STATUS.md).
 
 <br>
 
@@ -285,13 +313,13 @@ Make it sticky and competitive.
 
 <br>
 
-## 🤝 Contributing
+## 🤝 Jump In & Contribute
 
-Contributions are welcome! Whether it's a bug fix, new platform integration, or a feature idea — we'd love your help.
+Bugs, new platforms (AtCoder? HackerRank? GitHub?), docs, or wild ideas — **all PRs welcome!**
 
-1. Read the [**Contributing Guide**](CONTRIBUTING.md)
-2. Follow the [**Code of Conduct**](CODE_OF_CONDUCT.md)
-3. Use our [**Issue Templates**](https://github.com/0xJustShipIt/CurLi/issues/new/choose) ([Bug](.github/ISSUE_TEMPLATE/bug_report.yml) · [Feature](.github/ISSUE_TEMPLATE/feature_request.yml) · [New Platform](.github/ISSUE_TEMPLATE/new_platform.yml)) or [**PR Template**](.github/PULL_REQUEST_TEMPLATE.md)
+1. Check the [**Contributing Guide**](CONTRIBUTING.md)
+2. Respect the [**Code of Conduct**](CODE_OF_CONDUCT.md)
+3. Pick a template: [**Issue Chooser**](https://github.com/0xJustShipIt/CurLi/issues/new/choose) ([Bug](.github/ISSUE_TEMPLATE/bug_report.yml) · [Feature](.github/ISSUE_TEMPLATE/feature_request.yml) · [New Platform](.github/ISSUE_TEMPLATE/new_platform.yml)) or [**PR Template**](.github/PULL_REQUEST_TEMPLATE.md)
 4. Fork → Branch → PR 🚀
 
 <br>
@@ -302,7 +330,7 @@ Contributions are welcome! Whether it's a bug fix, new platform integration, or 
 
 ## 📄 License
 
-MIT — do whatever you want. See [LICENSE](LICENSE).
+**MIT** — fork it, remix it, build cool stuff with it. See [LICENSE](LICENSE).
 
 <br>
 
@@ -311,10 +339,10 @@ MIT — do whatever you want. See [LICENSE](LICENSE).
 <div align="center">
 <br>
 
-**Built with ❤️ and too much caffeine by [0xJustShipIt](https://github.com/0xJustShipIt)**
+**Crafted with ❤️, free-tier magic ✨, and questionable amounts of caffeine by [0xJustShipIt](https://github.com/0xJustShipIt)**
 
 <br>
 
-<sub>⭐ Star this repo if you think every competitive programmer deserves one dashboard to rule them all.</sub>
+<sub>⭐ Drop a star if you're tired of opening 4 tabs just to check your own coding stats!</sub>
 
 </div>

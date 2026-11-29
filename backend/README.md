@@ -1,4 +1,4 @@
-# CurLi Backend
+# ⚡ CurLi Backend
 
 <p align="left">
   <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
@@ -6,41 +6,44 @@
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Tests-82%20passed-success" alt="Tests Passed">
+  <img src="https://img.shields.io/badge/Infra-100%25%20Free--Tier-brightgreen" alt="100% Free-Tier">
 </p>
 
-FastAPI service that fetches public competitive programming profiles from **Codeforces**, **LeetCode**, and **CodeChef**, normalizes them into a unified schema, and exposes a versioned REST API.
+> **Zero DB. Zero paid APIs. Zero `$` hosting bills.** Just clean, async FastAPI turning messy platform responses into one unified `CodingProfile` JSON.
 
-**[📖 Live API Docs (Swagger UI)](https://backend-hqiz.onrender.com/docs)**
+Fetches public competitive programming profiles from **Codeforces**, **LeetCode**, and **CodeChef**, normalizes them into a CurLi-owned schema, caches them in memory, and ships telemetry to Better Stack.
 
----
-
-## Table of Contents
-
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Running Locally](#running-locally)
-- [API Reference](#api-reference)
-- [Running Tests](#running-tests)
-- [Configuration](#configuration)
-- [Architecture](#architecture)
-- [Deployment](#deployment)
-- [CI](#ci)
-- [Contributing](#contributing)
+**[📖 Play with Live Swagger UI](https://backend-hqiz.onrender.com/docs)**
 
 ---
 
-## Prerequisites
+## 🧭 Table of Contents
+
+- [Prerequisites](#-prerequisites)
+- [Installation](#-installation)
+- [Running Locally](#-running-locally)
+- [API Reference](#-api-reference)
+- [Running Tests](#-running-tests)
+- [Configuration](#-configuration)
+- [Architecture](#-architecture)
+- [Free-Tier Deployment](#-free-tier-deployment)
+- [CI](#-ci)
+- [Contributing](#-contributing)
+
+---
+
+## 🧰 Prerequisites
 
 | Tool | Version |
 |------|---------|
 | Python | 3.12+ |
 | pip | latest |
 
-No database, no Docker, no external secrets required for local development.
+No database, no Docker, no API keys, and no paid tools required to hack locally.
 
 ---
 
-## Installation
+## 📦 Installation
 
 ```bash
 # From the repository root
@@ -59,25 +62,25 @@ pip install -e ".[dev]"
 
 ---
 
-## Running Locally
+## 🚀 Running Locally
 
 ```bash
 # From backend/
 uvicorn app.main:app --reload
 ```
 
-The server starts on **http://localhost:8000**. Interactive docs at **http://localhost:8000/docs**.
+Server spins up at **http://localhost:8000** — Swagger UI awaits at **http://localhost:8000/docs**.
 
 ---
 
-## API Reference
+## 📡 API Reference
 
 ### Endpoints
 
-| Method | URL | Description |
-|--------|-----|-------------|
-| `GET` | `/health` | Health check — returns `{"status": "ok"}` |
-| `GET` | `/docs` | Swagger UI documentation |
+| Method | URL | What It Does |
+|--------|-----|--------------|
+| `GET` | `/health` | Heartbeat check — returns `{"status": "ok"}` |
+| `GET` | `/docs` | Interactive Swagger UI |
 | `POST` | `/api/v1/coding/{platform}/preview` | Fetch a normalized profile |
 
 Where `{platform}` is one of: `codeforces`, `leetcode`, `codechef`.
@@ -92,7 +95,7 @@ Where `{platform}` is one of: `codeforces`, `leetcode`, `codechef`.
 
 ### Response Schema
 
-All platforms return the same normalized `CodingProfileResponse`:
+Every platform speaks the exact same `CodingProfileResponse` dialect:
 
 ```json
 {
@@ -115,10 +118,10 @@ All platforms return the same normalized `CodingProfileResponse`:
 | `400` | Bad request | Invalid username format |
 | `404` | Not found | Username doesn't exist on the platform |
 | `422` | Validation error | Missing or malformed request body |
-| `502` | Bad gateway | Platform unavailable or returned invalid data |
-| `504` | Gateway timeout | Platform didn't respond in time |
+| `502` | Bad gateway | Upstream platform is down or sent unexpected data |
+| `504` | Gateway timeout | Upstream platform took too long |
 
-All errors follow a consistent format:
+All errors follow one clean envelope:
 
 ```json
 {
@@ -126,9 +129,9 @@ All errors follow a consistent format:
 }
 ```
 
-> Stack traces never reach clients.
+> Stack traces never leak to clients. Pinky promise.
 
-### Examples
+### Live Examples
 
 <details>
 <summary>🟦 Codeforces</summary>
@@ -207,25 +210,26 @@ curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview \
 
 ---
 
-## Running Tests
+## 🧪 Running Tests
 
 ```bash
-# Run the complete 5-stage test pipeline:
-# Stage 1: Ruff lint check
-# Stage 2: Ruff format check
-# Stage 3-5: Platform-specific tests (LeetCode, Codeforces, CodeChef)
-# Stage 6: Full regression suite
+# Run the complete 5-stage verification pipeline:
+# Stage 1: Ruff lint & format checks
+# Stage 2: LeetCode tests
+# Stage 3: Codeforces tests
+# Stage 4: CodeChef tests
+# Stage 5: Full health & regression suite
 python scripts/run_tests.py
 
 # Or run pytest directly
 pytest -v
 ```
 
-All 82 tests run **fully offline** — no real network calls are made.
+All 82 tests run **100% offline** via `httpx.MockTransport` and mocked services — fast and flake-free.
 
 ### Optional Live Smoke Tests
 
-> ⚠️ These hit real APIs — do NOT run in CI.
+> ⚠️ These hit real upstream APIs — do NOT run in CI.
 
 ```bash
 python scripts/smoke_codeforces.py Benq
@@ -235,24 +239,19 @@ python scripts/smoke_codechef.py nachia
 
 ---
 
-## Linting
+## 🧹 Linting
 
 ```bash
-# Check for lint errors
-ruff check .
-
-# Check formatting
-ruff format --check .
-
-# Auto-fix formatting
-ruff format .
+ruff check .           # Check for lint issues
+ruff format --check .  # Verify formatting
+ruff format .          # Auto-format everything
 ```
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
-The service reads settings from environment variables (or a `.env` file — **never committed**).
+Settings come from environment variables (or a local `.env` file — **never committed**).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -265,14 +264,14 @@ The service reads settings from environment variables (or a `.env` file — **ne
 | `CORS_ALLOW_ORIGINS` | `["*"]` | Allowed CORS origins (JSON list) |
 | `PROFILE_CACHE_TTL_SECONDS` | `300.0` | In-memory profile cache TTL (`0` disables) |
 | `PROFILE_CACHE_MAX_SIZE` | `512` | Max cached profiles in memory |
-| `BETTERSTACK_SOURCE_TOKEN` | — | Better Stack source token (enables telemetry) |
-| `BETTERSTACK_INGESTING_HOST` | `in.logs.betterstack.com` | Better Stack log ingestion host |
+| `BETTERSTACK_SOURCE_TOKEN` | — | Optional Better Stack token (enables telemetry) |
+| `BETTERSTACK_INGESTING_HOST` | `in.logs.betterstack.com` | Better Stack ingestion host |
 
-> No API keys or authentication credentials are required — only public endpoints are used.
+> No paid API keys or auth secrets needed — only public endpoints are queried.
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
 ```
 API route  (app/api/v1/coding.py)
@@ -306,13 +305,13 @@ CodingPlatform Protocol  (app/integrations/coding/base.py)
 | `PlatformInvalidResponse` | 502 |
 | `PlatformTimeout` | 504 |
 
-All exceptions are translated at the API boundary via the `_fetch_profile_or_raise()` helper.
+All exceptions are mapped cleanly at the API boundary via `_fetch_profile_or_raise()`.
 
-### Adding a New Platform
+### Adding a New Platform (Super Clean)
 
 1. Create `app/integrations/coding/<platform>/` with:
    - `schemas.py` — Pydantic models for the raw API response
-   - `client.py` — HTTP client using `httpx.AsyncClient`
+   - `client.py` — async HTTP client using the shared `httpx.AsyncClient`
    - `adapter.py` — `adapt(raw) → CodingProfile` pure function
    - `platform.py` — wires client + adapter, implements `CodingPlatform`
 2. Register in `app/services/coding.py`:
@@ -321,56 +320,61 @@ All exceptions are translated at the API boundary via the `_fetch_profile_or_rai
        "codeforces": CodeforcesPlatform,
        "leetcode": LeetCodePlatform,
        "codechef": CodeChefPlatform,
-       "newplatform": NewPlatformPlatform,  # ← add here
+       "newplatform": NewPlatformPlatform,  # ← drop it here
    }
    ```
-3. Add the platform name to `SupportedPlatform` in `app/api/v1/coding.py`.
-4. Write tests in `tests/integrations/coding/test_<platform>.py`.
+3. Add the platform literal to `SupportedPlatform` in `app/api/v1/coding.py`.
+4. Add offline tests in `tests/integrations/coding/test_<platform>.py`.
 
-> No changes to existing adapters or the `CodingProfile` model are required.
+> Zero changes to existing platforms or `CodingProfile` required. Plug & play.
 
 ---
 
-## Deployment
+## 💸 Free-Tier Deployment
 
-### Production (Render)
+CurLi is engineered from top to bottom to run at **`$0/month` on free-tier infrastructure** — no paid servers, no paid cache clusters, and no paid monitoring plans (unless someone sponsors the project 💜).
 
-The service is deployed on [Render](https://render.com) using Docker:
+| Component | Free-Tier Choice |
+|-----------|-----------------|
+| **Compute** | [Render](https://render.com) Free Plan (`render.yaml` + `Dockerfile`) |
+| **Caching** | Bounded in-process `ProfileTTLCache` (zero Redis cost until multi-instance scaling) |
+| **Observability** | [Better Stack](https://betterstack.com) Free Tier (telemetry + 4 uptime monitors) |
+| **Keep-Alive & CI** | GitHub Actions free minutes |
+
+### Production Files
 
 - **Dockerfile:** [`backend/Dockerfile`](Dockerfile) — `python:3.12-slim` running `uvicorn` on `$PORT`
-- **Blueprint:** [`render.yaml`](../render.yaml) — free plan, auto-deploy on push
+- **Blueprint:** [`render.yaml`](../render.yaml) — Render free plan, auto-deploy on push
 
-### Render Keep-Alive
+### Keep-Alive & Cold Starts
 
-Render's free tier spins down after 15 min of inactivity. A GitHub Actions cron (`.github/workflows/render-keepalive.yml`) pings `/health` every ~3 min to keep the service warm.
+Render's free tier spins down after 15 minutes of inactivity. To keep it warm at `$0`:
+- **Better Stack** pings `/health` every 3 minutes
+- **GitHub Actions** ([`render-keepalive.yml`](../.github/workflows/render-keepalive.yml)) pings `/health` every ~5 minutes as a backup
 
-> **Note:** First requests after prolonged inactivity may still take ~30s as the instance cold-starts.
-
-### Caching Note
-
-> An in-process bounded TTL cache (`PROFILE_CACHE_TTL_SECONDS`) reduces upstream API calls. For multi-instance deployments, back this with Redis.
+> **Heads up:** If the instance still naps during a quiet stretch, the first request may take ~30s to wake up. That's free-tier life! ☕
 
 ---
 
-## CI
+## 🤖 CI
 
-GitHub Actions runs on every push and PR to `main`/`master`:
+GitHub Actions runs on every push and PR to `main`/`master` (for free, of course):
 
-1. Install dependencies
-2. `ruff check` — lint
-3. `ruff format --check` — formatting
-4. `pytest` — full test suite
+1. Install dependencies (with `pip` caching)
+2. `ruff check .` — lint
+3. `ruff format --check .` — formatting
+4. `pytest -v --tb=short` — full 82-test suite
 
-See [`.github/workflows/backend-ci.yml`](../.github/workflows/backend-ci.yml). No secrets required.
-
----
-
-## Contributing
-
-See the [Contributing Guide](../CONTRIBUTING.md) and [Code of Conduct](../CODE_OF_CONDUCT.md) in the repo root.
+See [`.github/workflows/backend-ci.yml`](../.github/workflows/backend-ci.yml). Zero secrets required.
 
 ---
 
-## License
+## 🤝 Contributing
+
+Jump into the [Contributing Guide](../CONTRIBUTING.md) and [Code of Conduct](../CODE_OF_CONDUCT.md) in the repo root.
+
+---
+
+## 📄 License
 
 [MIT](../LICENSE)

@@ -20,6 +20,7 @@
 | ✅ | **Uptime** | 4 Better Stack monitors (backend + 3 platforms) |
 | ✅ | **CI/CD** | GitHub Actions → Render auto-deploy on every push |
 | ✅ | **Docs** | README, Backend README, Contributing, CoC, MIT License |
+| 💰 | **Infrastructure Budget** | **100% Free-Tier (`$0/month`)** — no paid services unless sponsored |
 
 <br>
 
@@ -313,17 +314,19 @@ The killer feature. Head-to-head coding battles:
 
 ---
 
-## 🏗️ Architecture Decisions
+## 🏗️ Architecture Decisions & Infrastructure Policy
+
+> **Cost Constraint Policy:** CurLi is strictly built, hosted, and operated on **free-tier services (`$0/month`)** across all layers (compute, observability, CI/CD, and planned auth/database/cache tiers). Paid infrastructure upgrades will only be introduced if funded through external sponsorship.
 
 | Decision | Rationale |
 |:---------|:----------|
 | `HTMLParser` over regex for CodeChef | Stack-based tag capture handles nested HTML reliably |
-| In-memory TTL cache (for now) | Zero infra for single instance; Redis upgrade path ready |
+| In-memory TTL cache (for now) | Zero infrastructure cost for single-instance free tier; Redis upgrade path documented |
 | `/{platform}/preview` parameterized route | Avoids duplication; `Literal` type validates at framework level |
 | Shared `httpx.AsyncClient` via lifespan | Connection pooling + proper cleanup on shutdown |
-| Better Stack for observability | Zero ops overhead, free tier covers current scale |
-| Flutter for the app | Single codebase for iOS + Android + Web; Dart is fast |
-| PostgreSQL over NoSQL | Leaderboards & challenges need relational queries + sorted data |
+| Better Stack for observability | Zero ops overhead, free tier covers current telemetry & uptime needs |
+| Flutter for the app | Single codebase for iOS + Android + Web; minimizes dev overhead |
+| Free-tier managed Auth/DB (planned) | Firebase/Supabase + Postgres free tiers keep operational cost at `$0` |
 
 <br>
 
