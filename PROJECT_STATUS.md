@@ -1,87 +1,129 @@
-# CurLi — Project Status & Architecture Notes
+# 📊 CurLi — Project Status
 
-> Snapshot of the repository structure, completed work, remaining items, and future improvements.
+> Living document tracking progress, architecture decisions, and what's next.
+
+**Last updated:** November 2026
 
 ---
 
-## 1. File Structure
+## Current Stats
+
+| Metric | Value |
+|--------|-------|
+| **Tests** | 82 passing (fully offline) |
+| **Lint** | Ruff check + format clean (49 files) |
+| **Platforms** | Codeforces, LeetCode, CodeChef |
+| **Uptime** | Monitored via Better Stack (4 endpoints) |
+| **CI** | GitHub Actions (lint + test on every push/PR) |
+| **Deployment** | Render (Docker, free tier, auto-deploy) |
+
+---
+
+## 📁 Repository Structure
 
 ```text
 CurLi/
 ├── .github/
-│   ├── dependabot.yml                  # Automated Python & GitHub Actions dependency updates
+│   ├── dependabot.yml                  # Automated dependency updates
 │   └── workflows/
-│       ├── backend-ci.yml              # CI: ruff check, ruff format --check, pytest (Python 3.12)
-│       └── render-keepalive.yml        # Cron ping every ~5 min to keep Render free tier awake
-├── PROJECT_STATUS.md                   # Project status & architecture notes
-├── README.md                           # Root project overview & quick start
-├── render.yaml                         # Render Docker deployment blueprint (free plan, Singapore)
+│       ├── backend-ci.yml              # CI: ruff + pytest (Python 3.12)
+│       └── render-keepalive.yml        # Cron ping to keep Render awake
+├── README.md                           # Project overview & quick start
+├── PROJECT_STATUS.md                   # This file
+├── CONTRIBUTING.md                     # Contribution guidelines
+├── CODE_OF_CONDUCT.md                  # Contributor Covenant
+├── LICENSE                             # MIT License
+├── render.yaml                         # Render deployment blueprint
 └── backend/
-    ├── Dockerfile                      # python:3.12-slim container running uvicorn on $PORT
-    ├── pyproject.toml                  # Dependencies (FastAPI, httpx, Pydantic) & Ruff/Pytest config
-    ├── README.md                       # Detailed backend setup, API examples, architecture, CI docs
+    ├── Dockerfile                      # python:3.12-slim, uvicorn on $PORT
+    ├── pyproject.toml                  # Dependencies & tool config
+    ├── README.md                       # Detailed backend documentation
     ├── app/
-    │   ├── main.py                     # FastAPI app factory, lifespan HTTP pool/cache/telemetry, CORS, /health, / -> /docs
+    │   ├── main.py                     # FastAPI app, lifespan, CORS, routes
     │   ├── core/
-    │   │   ├── config.py               # Pydantic Settings (URLs, timeout, CORS, cache, Better Stack)
-    │   │   └── telemetry.py            # Non-blocking BetterStackShipper for API & deploy logs
-    │   ├── api/v1/coding.py            # POST /api/v1/coding/{codeforces,leetcode,codechef}/preview
-    │   ├── schemas/coding.py           # Public API schemas (CodingProfileRequest, CodingProfileResponse, ErrorResponse)
-    │   ├── services/coding.py          # CodingService, ProfileTTLCache, & _PLATFORM_REGISTRY
+    │   │   ├── config.py               # Pydantic Settings
+    │   │   └── telemetry.py            # Better Stack log shipper
+    │   ├── api/v1/coding.py            # POST /{platform}/preview routes
+    │   ├── schemas/coding.py           # Request/response schemas
+    │   ├── services/coding.py          # Service layer + TTL cache
     │   └── integrations/coding/
     │       ├── base.py                 # CodingPlatform Protocol
-    │       ├── exceptions.py           # Internal exception hierarchy (400, 404, 502, 504)
+    │       ├── exceptions.py           # Error hierarchy (400/404/502/504)
     │       ├── models.py               # Canonical CodingProfile model
-    │       ├── codeforces/             # Official REST API client, schemas, adapter, platform
-    │       ├── leetcode/               # Public GraphQL client, schemas, adapter, platform
-    │       └── codechef/               # Public HTML parser client, schemas, adapter, platform
+    │       ├── codeforces/             # REST API client
+    │       ├── leetcode/               # GraphQL client
+    │       └── codechef/               # HTML parser client
     ├── scripts/
-    │   ├── run_tests.py                # 5-stage local verification runner (ruff + pytest)
-    │   └── smoke_{codeforces,leetcode,codechef}.py  # Live network smoke scripts (non-CI)
+    │   ├── run_tests.py                # 5-stage test pipeline
+    │   └── smoke_*.py                  # Live network smoke tests
     └── tests/
-        ├── conftest.py                 # Shared FastAPI TestClient fixture (with lifespan)
-        ├── test_health.py              # /health tests
-        ├── test_coding_api.py          # API route tests (mocked CodingService)
-        ├── test_coding_service.py      # Unit tests for ProfileTTLCache & CodingService caching
-        ├── test_telemetry.py           # Unit tests for BetterStackShipper
-        └── integrations/coding/        # Unit tests for Codeforces, LeetCode, and CodeChef
+        ├── conftest.py                 # Shared TestClient fixture
+        ├── test_health.py              # Health endpoint tests
+        ├── test_coding_api.py          # API route tests (mocked)
+        ├── test_coding_service.py      # Cache & service unit tests
+        ├── test_telemetry.py           # Telemetry unit tests
+        └── integrations/coding/        # Platform-specific tests
 ```
 
 ---
 
-## 2. What Has Been Done
+## ✅ Completed
 
-* **Core FastAPI Backend & Normalized Schema**
-  * `backend/app/main.py` exposes `/health`, `/docs` (Swagger UI), and `/api/v1/coding/...` routes, with `CORSMiddleware` and a lifespan-managed shared `httpx.AsyncClient` connection pool.
-  * `backend/app/integrations/coding/models.py` and `backend/app/schemas/coding.py` define a unified `CodingProfile` / `CodingProfileResponse` contract (`platform`, `username`, `display_name`, `avatar_url`, `rating`, `max_rating`, `rank`, `max_rank`, `profile_url`) and standardized `ErrorResponse`.
-  * `backend/app/integrations/coding/exceptions.py` maps platform failures cleanly to HTTP `400`, `404`, `502`, and `504` via a shared `_fetch_profile_or_raise()` helper in `backend/app/api/v1/coding.py`.
-* **In-Memory TTL Caching**
-  * `backend/app/services/coding.py` includes `ProfileTTLCache` (bounded `OrderedDict` with configurable `PROFILE_CACHE_TTL_SECONDS` and `PROFILE_CACHE_MAX_SIZE`) to reduce upstream rate-limit pressure.
-* **Three Live Platform Integrations**
-  * **Codeforces** (`backend/app/integrations/coding/codeforces/`): Uses `/user.info` REST API.
-  * **LeetCode** (`backend/app/integrations/coding/leetcode/`): Uses public GraphQL (`matchedUser`, `userContestRanking`, `userContestRankingHistory`).
-  * **CodeChef** (`backend/app/integrations/coding/codechef/`): Fetches `/users/{username}` HTML, parses profile fields using `html.parser.HTMLParser`, and maps `stars` to `"<N> Star"` in `rank`.
-* **Parameterized Coding Route & API Parity**
-  * `backend/app/api/v1/coding.py` consolidates all platform previews into `POST /api/v1/coding/{platform}/preview` (`SupportedPlatform = Literal["codeforces", "leetcode", "codechef"]`).
-* **Testing & Code Quality**
-  * `pytest -q` passes **82 tests** offline (including Codeforces, LeetCode, CodeChef, unsupported-platform API validation, cache, and telemetry tests).
-  * `ruff check .` and `ruff format --check .` pass cleanly across all 49 files.
-* **Observability, CI/CD & Deployment**
-  * `.github/workflows/backend-ci.yml` runs Ruff + Pytest on pushes and PRs.
-  * `backend/Dockerfile` + `render.yaml` deploy the backend to Render, with `.github/workflows/render-keepalive.yml` pinging `/health`.
-  * **Better Stack Telemetry & Uptime:** `BetterStackShipper` (`backend/app/core/telemetry.py`) and `track_requests` middleware ship structured `api_request` and `deploy_boot` events to Better Stack; live uptime monitors track `/health` and all 3 `/preview` endpoints with status badges in `README.md`.
+### Core Backend
+- **FastAPI application** with lifespan-managed shared `httpx.AsyncClient` connection pool
+- **Unified `CodingProfile` schema** — consistent response format across all platforms
+- **Parameterized route** — `POST /api/v1/coding/{platform}/preview` with `Literal` validation
+- **Deduplicated error handling** via `_fetch_profile_or_raise()` helper
+- **CORS middleware** with configurable origins
+
+### Platform Integrations
+- **Codeforces** — `/user.info` REST API
+- **LeetCode** — `matchedUser` + `userContestRanking` GraphQL queries
+- **CodeChef** — HTML scraping with `html.parser.HTMLParser` (stack-based capture), star→rank mapping
+
+### Performance & Observability
+- **In-memory TTL cache** — bounded `OrderedDict` with configurable TTL and max size
+- **Better Stack telemetry** — non-blocking `BetterStackShipper` shipping `api_request` and `deploy_boot` events
+- **Uptime monitoring** — 4 Better Stack monitors (backend health + 3 platform previews) with status badges
+
+### Testing & Code Quality
+- **82 tests** — fully offline using `httpx.MockTransport` and mocked services
+- **Ruff** — lint + format enforcement across all 49 files
+- **5-stage test pipeline** — `scripts/run_tests.py` runs lint → format → platform tests → full regression
+
+### CI/CD & Deployment
+- **GitHub Actions CI** — runs on every push/PR to `main`
+- **Render deployment** — Docker container, auto-deploy from GitHub
+- **Keep-alive cron** — prevents Render free-tier spin-down
+- **Dependabot** — automated dependency updates
+
+### Documentation
+- Root README with architecture overview, quick start, status badges
+- Backend README with full API reference, examples, configuration
+- Contributing guide and Code of Conduct
+- MIT License
 
 ---
 
-## 3. What Is Left
+## 🔮 What's Next
 
-* **GitHub Integration:** Listed as `"Coming soon"` in `backend/app/main.py` and referenced in `backend/app/services/coding.py`.
-* **Cross-Platform / Aggregated Endpoint:** `backend/app/services/coding.py` notes it is the place for merging profiles across platforms; currently only single-platform `/preview` endpoints exist.
-* **Distributed Caching (Multi-Instance):** Current `ProfileTTLCache` is in-process; add Redis if scaling horizontally across multiple instances.
-* **Frontend / Client App & Persistence:** No frontend module, database, or user account/saved-profile layer exists yet (currently stateless preview endpoints only).
+| Priority | Feature | Notes |
+|----------|---------|-------|
+| 🔴 High | **GitHub profile integration** | Listed as "coming soon" in codebase |
+| 🟡 Medium | **Cross-platform aggregated endpoint** | Merge profiles across platforms in one call |
+| 🟡 Medium | **Frontend / dashboard UI** | Visual profile cards, comparison view |
+| 🟢 Low | **Redis distributed cache** | Needed only for horizontal scaling |
+| 🟢 Low | **User accounts & saved profiles** | Database layer, auth, persistence |
+| 🟢 Low | **Rate limiting** | Per-IP or per-key throttling at the API layer |
 
 ---
 
-## 4. Completed Improvements
+## 🏗️ Architecture Decisions
 
-All previously identified code-quality and consistency items (shared `httpx.AsyncClient` lifespan pool, deduplicated API error handling, structured CodeChef HTML parsing, CORS middleware + `ProfileTTLCache`, aligned CodeChef `rank` semantics, parameterized `/coding/{platform}/preview` route, and full API test parity) are now implemented and verified.
+| Decision | Rationale |
+|----------|-----------|
+| `html.parser.HTMLParser` over regex for CodeChef | More robust, handles nested tags via stack-based captures |
+| In-process TTL cache over Redis | Zero infrastructure for single-instance; Redis upgrade path documented |
+| Parameterized `/{platform}/preview` route | Avoids route duplication; `Literal` type validates at framework level |
+| Shared `httpx.AsyncClient` via lifespan | Connection pooling, proper cleanup on shutdown |
+| Better Stack over self-hosted metrics | Zero ops overhead, free tier sufficient for current scale |

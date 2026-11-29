@@ -1,18 +1,31 @@
 # CurLi Backend
+
 <p align="left">
   <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
   <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg" alt="Render Keep-Alive"></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
-  <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
-  <img src="https://img.shields.io/badge/CodeChef-Live-5B4638?logo=codechef&logoColor=white" alt="CodeChef">
   <img src="https://img.shields.io/badge/Tests-82%20passed-success" alt="Tests Passed">
 </p>
 
-> **Your coding profile, at a glance.**
+FastAPI service that fetches public competitive programming profiles from **Codeforces**, **LeetCode**, and **CodeChef**, normalizes them into a unified schema, and exposes a versioned REST API.
 
-FastAPI service that fetches public competitive programming profiles (Codeforces, LeetCode), normalizes them into a CurLi-owned schema, and exposes a versioned REST API.
+**[📖 Live API Docs (Swagger UI)](https://backend-hqiz.onrender.com/docs)**
+
+---
+
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Running Locally](#running-locally)
+- [API Reference](#api-reference)
+- [Running Tests](#running-tests)
+- [Configuration](#configuration)
+- [Architecture](#architecture)
+- [Deployment](#deployment)
+- [CI](#ci)
+- [Contributing](#contributing)
 
 ---
 
@@ -53,41 +66,78 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-The server starts on **http://localhost:8000**.
-
-### Swagger UI Documentation
-
-The interactive API documentation is available at:
-**[https://backend-hqiz.onrender.com/docs](https://backend-hqiz.onrender.com/docs)**
+The server starts on **http://localhost:8000**. Interactive docs at **http://localhost:8000/docs**.
 
 ---
 
-## Endpoints
+## API Reference
 
-| URL | Description |
-|-----|-------------|
-| `GET /health` | Health check |
-| `GET /docs` | Swagger UI |
-| `POST /api/v1/coding/codeforces/preview` | Fetch a normalized Codeforces profile |
-| `POST /api/v1/coding/leetcode/preview` | Fetch a normalized LeetCode profile |
-| `POST /api/v1/coding/codechef/preview` | Fetch a normalized CodeChef profile |
+### Endpoints
 
-### Health check
+| Method | URL | Description |
+|--------|-----|-------------|
+| `GET` | `/health` | Health check — returns `{"status": "ok"}` |
+| `GET` | `/docs` | Swagger UI documentation |
+| `POST` | `/api/v1/coding/{platform}/preview` | Fetch a normalized profile |
 
-```bash
-curl https://backend-hqiz.onrender.com/health
-# {"status":"ok"}
+Where `{platform}` is one of: `codeforces`, `leetcode`, `codechef`.
+
+### Request Body
+
+```json
+{
+  "username": "string"
+}
 ```
 
-### Try fetching a Codeforces profile:
+### Response Schema
+
+All platforms return the same normalized `CodingProfileResponse`:
+
+```json
+{
+  "platform": "codeforces",
+  "username": "Benq",
+  "display_name": "Benjamin Qi",
+  "avatar_url": "https://...",
+  "rating": 3857,
+  "max_rating": 3857,
+  "rank": "legendary grandmaster",
+  "max_rank": "legendary grandmaster",
+  "profile_url": "https://codeforces.com/profile/Benq"
+}
+```
+
+### Error Responses
+
+| Status | Meaning | When |
+|--------|---------|------|
+| `400` | Bad request | Invalid username format |
+| `404` | Not found | Username doesn't exist on the platform |
+| `422` | Validation error | Missing or malformed request body |
+| `502` | Bad gateway | Platform unavailable or returned invalid data |
+| `504` | Gateway timeout | Platform didn't respond in time |
+
+All errors follow a consistent format:
+
+```json
+{
+  "detail": "Human-readable error message"
+}
+```
+
+> Stack traces never reach clients.
+
+### Examples
+
+<details>
+<summary>🟦 Codeforces</summary>
 
 ```bash
 curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/codeforces/preview \
   -H "Content-Type: application/json" \
   -d '{"username": "Benq"}'
 ```
-
-Example response:
 
 ```json
 {
@@ -103,15 +153,16 @@ Example response:
 }
 ```
 
-### Try fetching a LeetCode profile:
+</details>
+
+<details>
+<summary>🟧 LeetCode</summary>
 
 ```bash
 curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/leetcode/preview \
   -H "Content-Type: application/json" \
   -d '{"username": "cpcs"}'
 ```
-
-Example response:
 
 ```json
 {
@@ -127,15 +178,16 @@ Example response:
 }
 ```
 
-### Try fetching a CodeChef profile:
+</details>
+
+<details>
+<summary>⭐ CodeChef</summary>
 
 ```bash
 curl -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview \
   -H "Content-Type: application/json" \
   -d '{"username": "nachia"}'
 ```
-
-Example response:
 
 ```json
 {
@@ -151,35 +203,33 @@ Example response:
 }
 ```
 
+</details>
+
 ---
 
 ## Running Tests
 
 ```bash
-# Run the complete multi-stage test pipeline:
-# Stage 1: Ruff lint & format check
-# Stage 2: LeetCode tests
-# Stage 3: Codeforces tests
-# Stage 4: CodeChef tests
-# Stage 5: Full regression suite
+# Run the complete 5-stage test pipeline:
+# Stage 1: Ruff lint check
+# Stage 2: Ruff format check
+# Stage 3-5: Platform-specific tests (LeetCode, Codeforces, CodeChef)
+# Stage 6: Full regression suite
 python scripts/run_tests.py
 
 # Or run pytest directly
 pytest -v
 ```
 
-Tests are fully offline — no real network calls are made.
+All 82 tests run **fully offline** — no real network calls are made.
 
-### Optional live smoke tests
+### Optional Live Smoke Tests
+
+> ⚠️ These hit real APIs — do NOT run in CI.
 
 ```bash
-# Hits the real Codeforces API — do NOT run in CI
 python scripts/smoke_codeforces.py Benq
-
-# Hits the real LeetCode GraphQL API — do NOT run in CI
 python scripts/smoke_leetcode.py cpcs
-
-# Hits the real CodeChef public profile — do NOT run in CI
 python scripts/smoke_codechef.py nachia
 ```
 
@@ -202,7 +252,7 @@ ruff format .
 
 ## Configuration
 
-The service reads settings from environment variables (or a `.env` file, **never committed**).
+The service reads settings from environment variables (or a `.env` file — **never committed**).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -215,10 +265,10 @@ The service reads settings from environment variables (or a `.env` file, **never
 | `CORS_ALLOW_ORIGINS` | `["*"]` | Allowed CORS origins (JSON list) |
 | `PROFILE_CACHE_TTL_SECONDS` | `300.0` | In-memory profile cache TTL (`0` disables) |
 | `PROFILE_CACHE_MAX_SIZE` | `512` | Max cached profiles in memory |
-| `BETTERSTACK_SOURCE_TOKEN` | `None` | Optional Better Stack source token (enables log & deploy shipping) |
+| `BETTERSTACK_SOURCE_TOKEN` | — | Better Stack source token (enables telemetry) |
 | `BETTERSTACK_INGESTING_HOST` | `in.logs.betterstack.com` | Better Stack log ingestion host |
 
-No API keys or authentication credentials are required — public endpoints are used.
+> No API keys or authentication credentials are required — only public endpoints are used.
 
 ---
 
@@ -229,95 +279,98 @@ API route  (app/api/v1/coding.py)
   │
   ▼
 CodingService  (app/services/coding.py)
-  │  ← platform registry: ["codeforces", "leetcode", "codechef", ...]
+  │  ← platform registry + ProfileTTLCache
   ▼
 CodingPlatform Protocol  (app/integrations/coding/base.py)
   │
   ├── CodeforcesPlatform  (…/codeforces/platform.py)
-  │     ├─ CodeforcesClient  (…/codeforces/client.py) → httpx.AsyncClient
-  │     └─ CodeforcesAdapter (…/codeforces/adapter.py) → CodingProfile
+  │     ├─ CodeforcesClient  → httpx.AsyncClient (REST API)
+  │     └─ CodeforcesAdapter → CodingProfile
   │
   ├── LeetCodePlatform    (…/leetcode/platform.py)
-  │     ├─ LeetCodeClient    (…/leetcode/client.py) → httpx.AsyncClient (GraphQL)
-  │     └─ LeetCodeAdapter   (…/leetcode/adapter.py) → CodingProfile
+  │     ├─ LeetCodeClient    → httpx.AsyncClient (GraphQL)
+  │     └─ LeetCodeAdapter   → CodingProfile
   │
   └── CodeChefPlatform    (…/codechef/platform.py)
-        ├─ CodeChefClient    (…/codechef/client.py) → httpx.AsyncClient (HTML)
-        └─ CodeChefAdapter   (…/codechef/adapter.py) → CodingProfile
+        ├─ CodeChefClient    → httpx.AsyncClient (HTML)
+        └─ CodeChefAdapter   → CodingProfile
 ```
 
-### Error hierarchy
+### Error Hierarchy
 
-| Exception | HTTP status |
+| Exception | HTTP Status |
 |-----------|-------------|
-| `PlatformUserNotFound` | 404 |
 | `PlatformBadRequest` | 400 |
-| `PlatformTimeout` | 504 |
+| `PlatformUserNotFound` | 404 |
 | `PlatformUnavailable` | 502 |
 | `PlatformInvalidResponse` | 502 |
+| `PlatformTimeout` | 504 |
 
-All exceptions are translated at the API boundary. Stack traces never reach clients.
+All exceptions are translated at the API boundary via the `_fetch_profile_or_raise()` helper.
+
+### Adding a New Platform
+
+1. Create `app/integrations/coding/<platform>/` with:
+   - `schemas.py` — Pydantic models for the raw API response
+   - `client.py` — HTTP client using `httpx.AsyncClient`
+   - `adapter.py` — `adapt(raw) → CodingProfile` pure function
+   - `platform.py` — wires client + adapter, implements `CodingPlatform`
+2. Register in `app/services/coding.py`:
+   ```python
+   _PLATFORM_REGISTRY: dict[str, type[CodingPlatform]] = {
+       "codeforces": CodeforcesPlatform,
+       "leetcode": LeetCodePlatform,
+       "codechef": CodeChefPlatform,
+       "newplatform": NewPlatformPlatform,  # ← add here
+   }
+   ```
+3. Add the platform name to `SupportedPlatform` in `app/api/v1/coding.py`.
+4. Write tests in `tests/integrations/coding/test_<platform>.py`.
+
+> No changes to existing adapters or the `CodingProfile` model are required.
 
 ---
 
-## How to Add a New Platform (e.g. CodeChef)
+## Deployment
 
-1. Create `app/integrations/coding/codechef/`
-2. Add `schemas.py` — Pydantic models for the raw CodeChef API response
-3. Add `client.py` — `CodeChefClient` using `httpx.AsyncClient`
-4. Add `adapter.py` — pure function `adapt(raw) -> CodingProfile`
-5. Add `platform.py` — `CodeChefPlatform` wiring client + adapter
-6. Register in `app/services/coding.py`:
+### Production (Render)
 
-```python
-_PLATFORM_REGISTRY: dict[str, type[CodingPlatform]] = {
-    "codeforces": CodeforcesPlatform,
-    "codechef": CodeChefPlatform,  # ← add this line
-}
-```
+The service is deployed on [Render](https://render.com) using Docker:
 
-7. Add a new route in `app/api/v1/coding.py` if needed (or make the existing route platform-agnostic).
+- **Dockerfile:** [`backend/Dockerfile`](Dockerfile) — `python:3.12-slim` running `uvicorn` on `$PORT`
+- **Blueprint:** [`render.yaml`](../render.yaml) — free plan, auto-deploy on push
 
-No changes to the existing Codeforces adapter or the normalized `CodingProfile` model are required.
+### Render Keep-Alive
 
----
+Render's free tier spins down after 15 min of inactivity. A GitHub Actions cron (`.github/workflows/render-keepalive.yml`) pings `/health` every ~3 min to keep the service warm.
 
-## Deployment Notes
+> **Note:** First requests after prolonged inactivity may still take ~30s as the instance cold-starts.
 
-**This service requires a Python-capable host.** GitHub Pages is static hosting and cannot run FastAPI.
+### Caching Note
 
-When you're ready for a public deployment, suitable options include:
-
-- **[Render](https://render.com)** — free tier, supports Python web services
-- **[Railway](https://railway.app)** — simple deploy from GitHub
-- **[Fly.io](https://fly.io)** — container-based, great for FastAPI
-- **Google Cloud Run / AWS App Runner** — serverless containers
-
-Containerized deployment is configured via [`backend/Dockerfile`](Dockerfile) and [`render.yaml`](../render.yaml).
-
-> **Note:** An in-process bounded TTL cache (`PROFILE_CACHE_TTL_SECONDS`) is enabled by default to
-> reduce upstream API calls (e.g., Codeforces per-IP rate limits). For multi-instance deployments,
-> back this with Redis.
-
-### Render Keep-Alive Workflow
-
-The Render free-tier service automatically goes idle after 15 minutes of inactivity. To mitigate this, a GitHub Actions workflow (`render-keepalive.yml`) is configured to periodically ping the `/health` endpoint approximately every 3 minutes.
-
-**Notes and Limitations:**
-- Scheduled GitHub Actions executions are not guaranteed to happen at the exact minute.
-- This workflow is intended as an MVP/free-tier convenience, not a production availability or guaranteed uptime strategy. First requests after a period of prolonged inactivity might still take ~30s to respond as the instance wakes up.
+> An in-process bounded TTL cache (`PROFILE_CACHE_TTL_SECONDS`) reduces upstream API calls. For multi-instance deployments, back this with Redis.
 
 ---
 
 ## CI
 
-GitHub Actions runs on every push and pull request to `main`/`master`:
+GitHub Actions runs on every push and PR to `main`/`master`:
 
 1. Install dependencies
 2. `ruff check` — lint
 3. `ruff format --check` — formatting
 4. `pytest` — full test suite
 
-See [`.github/workflows/backend-ci.yml`](../.github/workflows/backend-ci.yml).
+See [`.github/workflows/backend-ci.yml`](../.github/workflows/backend-ci.yml). No secrets required.
 
-No secrets are required in CI.
+---
+
+## Contributing
+
+See the [Contributing Guide](../CONTRIBUTING.md) and [Code of Conduct](../CODE_OF_CONDUCT.md) in the repo root.
+
+---
+
+## License
+
+[MIT](../LICENSE)
