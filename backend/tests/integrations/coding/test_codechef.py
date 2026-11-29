@@ -111,7 +111,7 @@ class TestCodeChefAdapter:
         assert profile.display_name == "nachia"
         assert profile.rating == 3087
         assert profile.max_rating == 3087
-        assert profile.rank == "1"
+        assert profile.rank == "7 Star"
         assert profile.max_rank is None
         assert profile.profile_url == "https://www.codechef.com/users/nachia"
 
@@ -129,12 +129,13 @@ class TestCodeChefAdapter:
         raw = CodeChefRawProfile(
             username="alice",
             display_name="  Alice Smith  ",
+            stars=4,
             global_rank=42,
             profile_url="https://www.codechef.com/users/alice",
         )
         profile = adapter.adapt(raw)
         assert profile.display_name == "Alice Smith"
-        assert profile.rank == "42"
+        assert profile.rank == "4 Star"
 
 
 # ── Client unit tests (mocked HTTP) ──────────────────────────────────────────

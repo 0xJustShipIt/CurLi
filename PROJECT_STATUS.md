@@ -57,9 +57,11 @@ CurLi/
 * **Three Live Platform Integrations**
   * **Codeforces** (`backend/app/integrations/coding/codeforces/`): Uses `/user.info` REST API.
   * **LeetCode** (`backend/app/integrations/coding/leetcode/`): Uses public GraphQL (`matchedUser`, `userContestRanking`, `userContestRankingHistory`).
-  * **CodeChef** (`backend/app/integrations/coding/codechef/`): Fetches `/users/{username}` HTML and parses profile fields using a structured `html.parser.HTMLParser` (`_CodeChefHTMLParser`).
+  * **CodeChef** (`backend/app/integrations/coding/codechef/`): Fetches `/users/{username}` HTML, parses profile fields using `html.parser.HTMLParser`, and maps `stars` to `"<N> Star"` in `rank`.
+* **Parameterized Coding Route & API Parity**
+  * `backend/app/api/v1/coding.py` consolidates all platform previews into `POST /api/v1/coding/{platform}/preview` (`SupportedPlatform = Literal["codeforces", "leetcode", "codechef"]`).
 * **Testing & Code Quality**
-  * `pytest -q` passes **78 tests** offline.
+  * `pytest -q` passes **79 tests** offline (including Codeforces, LeetCode, CodeChef, and unsupported-platform API validation).
   * `ruff check .` and `ruff format --check .` pass cleanly across all 47 files.
 * **CI/CD & Deployment**
   * `.github/workflows/backend-ci.yml` runs Ruff + Pytest on pushes and PRs.
@@ -76,8 +78,6 @@ CurLi/
 
 ---
 
-## 4. Future / Optional Improvements
+## 4. Completed Improvements
 
-1. **Align CodeChef `rank` semantics:** Codeforces/LeetCode put tier titles in `rank` (`"legendary grandmaster"`, `"Guardian"`), whereas `codechef/adapter.py` puts numeric global rank (`"1"`) in `rank` (while `stars` is extracted separately). Decide whether `rank` should represent star tier or global rank consistently.
-2. **Parameterize `/coding/{platform}/preview` (optional):** If many more platforms are added, the three explicit `/preview` routes could be consolidated into a single parameterized route while keeping OpenAPI examples.
-3. **Add `test_coding_api.py` coverage for CodeChef:** Currently `test_coding_api.py` tests Codeforces and LeetCode routes explicitly; adding CodeChef API route tests would complete parity.
+All previously identified code-quality and consistency items (shared `httpx.AsyncClient` lifespan pool, deduplicated API error handling, structured CodeChef HTML parsing, CORS middleware + `ProfileTTLCache`, aligned CodeChef `rank` semantics, parameterized `/coding/{platform}/preview` route, and full API test parity) are now implemented and verified.

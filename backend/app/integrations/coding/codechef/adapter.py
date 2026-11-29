@@ -6,7 +6,7 @@ This module is a pure translation layer: it takes a CodeChefRawProfile
 Rules:
 - No network calls. No side effects.
 - Missing or unrated fields map to None (never 0).
-- Rank is mapped to CodeChef global rank.
+- Rank is mapped to CodeChef star tier (e.g. "7 Star").
 """
 
 from app.integrations.coding.codechef.schemas import CodeChefRawProfile
@@ -31,10 +31,10 @@ def adapt(raw: CodeChefRawProfile) -> CodingProfile:
         if cleaned:
             display_name = cleaned
 
-    # Rank is the global rank (e.g. "9", "1") or None if inactive / unrated
-    rank = str(raw.global_rank) if raw.global_rank is not None else None
+    # Rank is the star tier (e.g. "7 Star", "4 Star") or None if unrated
+    rank = f"{raw.stars} Star" if raw.stars is not None else None
 
-    # Max global rank is not tracked on CodeChef public profile page
+    # Peak star tier is not tracked on CodeChef public profile page
     max_rank = None
 
     return CodingProfile(

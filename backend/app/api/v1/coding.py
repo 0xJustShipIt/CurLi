@@ -1,14 +1,13 @@
 """API v1 coding routes.
 
 Routes defined here:
-    POST /api/v1/coding/codeforces/preview
-    POST /api/v1/coding/leetcode/preview
-    POST /api/v1/coding/codechef/preview
+    POST /api/v1/coding/{platform}/preview
 """
 
 import logging
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 
 from app.integrations.coding.exceptions import (
     PlatformBadRequest,
@@ -23,6 +22,8 @@ from app.services.coding import CodingService, get_coding_service
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/coding", tags=["Coding Profiles"])
+
+SupportedPlatform = Literal["codeforces", "leetcode", "codechef"]
 
 _RESPONSES = {
     400: {"model": ErrorResponse, "description": "Invalid request or bad handle."},
@@ -75,88 +76,33 @@ async def _fetch_profile_or_raise(
 
 
 @router.post(
-    "/codeforces/preview",
+    "/{platform}/preview",
     response_model=CodingProfileResponse,
     status_code=status.HTTP_200_OK,
-    summary="🏆 Preview a Codeforces profile",
+    summary="Preview a coding profile",
     description="""
-Fetch a Codeforces user's **public** profile via the official Codeforces API
+Fetch a user's **public** profile from a supported competitive programming platform
 and return it as a normalized **CurLi CodingProfile**.
 
-### What you get back
-- Current and peak **rating + rank**
-- **Display name** (first + last name when available, falls back to handle)
-- **Avatar URL**
-- Direct link to the **Codeforces profile**
+### Supported platforms
+- `codeforces` — Official Codeforces API (case-sensitive handle, e.g. `Benq`, `tourist`)
+- `leetcode` — Public LeetCode GraphQL (e.g. `cpcs`, `neetcode`)
+- `codechef` — Public CodeChef profile (e.g. `nachia`, `gennady.korotkevich`)
 
-### Notes
-- No authentication required — Codeforces profiles are public
-- The handle lookup is **case-sensitive** (use the exact handle from the URL)
-- Example handles to try: `Benq`, `tourist`, `neal_wu`, `Um_nik`
+### What you get back
+- Current and peak **rating + rank** (when available)
+- **Display name** and **Avatar URL** (when available)
+- Canonical **profile URL**
 """,
     responses=_RESPONSES,
 )
-async def preview_codeforces_profile(
+async def preview_coding_profile(
     request: CodingProfileRequest,
+    platform: SupportedPlatform = Path(
+        description="Target coding platform.",
+        examples=["codeforces", "leetcode", "codechef"],
+    ),
     service: CodingService = Depends(get_coding_service),
 ) -> CodingProfileResponse:
-    """Preview a Codeforces user's normalized coding profile."""
-    return await _fetch_profile_or_raise(service, "codeforces", request.username)
-
-
-@router.post(
-    "/leetcode/preview",
-    response_model=CodingProfileResponse,
-    status_code=status.HTTP_200_OK,
-    summary="⚡ Preview a LeetCode profile",
-    description="""
-Fetch a LeetCode user's **public** profile via LeetCode's public GraphQL interface
-and return it as a normalized **CurLi CodingProfile**.
-
-### What you get back
-- Current and peak **contest rating + badge rank** (when user has contest participation)
-- **Display name** (real name when set in public profile)
-- **Avatar URL**
-- Direct link to the **LeetCode profile**
-
-### Notes
-- No authentication required — reads public profile data only
-- Example usernames to try: `cpcs`, `neetcode`, `neal_wu`, `lee215`, `tourist`
-""",
-    responses=_RESPONSES,
-)
-async def preview_leetcode_profile(
-    request: CodingProfileRequest,
-    service: CodingService = Depends(get_coding_service),
-) -> CodingProfileResponse:
-    """Preview a LeetCode user's normalized coding profile."""
-    return await _fetch_profile_or_raise(service, "leetcode", request.username)
-
-
-@router.post(
-    "/codechef/preview",
-    response_model=CodingProfileResponse,
-    status_code=status.HTTP_200_OK,
-    summary="🍳 Preview a CodeChef profile",
-    description="""
-Fetch a CodeChef user's **public** profile via CodeChef and return it as a normalized
-**CurLi CodingProfile**.
-
-### What you get back
-- Current and peak **rating + star rank** (e.g. `7 Star`, `4 Star`)
-- **Display name**
-- **Avatar URL** (when available)
-- Direct link to the **CodeChef profile**
-
-### Notes
-- No authentication required — reads public profile data only
-- Example usernames to try: `nachia`, `gennady.korotkevich`, `tourist`, `cpcs`
-""",
-    responses=_RESPONSES,
-)
-async def preview_codechef_profile(
-    request: CodingProfileRequest,
-    service: CodingService = Depends(get_coding_service),
-) -> CodingProfileResponse:
-    """Preview a CodeChef user's normalized coding profile."""
-    return await _fetch_profile_or_raise(service, "codechef", request.username)
+    """Preview a user's normalized coding profile on the requested platform."""
+    return await _fetch_profile_or_raise(service, platform, request.username)

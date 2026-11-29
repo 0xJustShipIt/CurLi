@@ -3,6 +3,8 @@
 Endpoints tested:
 - POST /api/v1/coding/codeforces/preview
 - POST /api/v1/coding/leetcode/preview
+- POST /api/v1/coding/codechef/preview
+- POST /api/v1/coding/{platform}/preview (validation)
 
 All tests use FastAPI's TestClient with a mocked CodingService so that
 no real network calls are made.
@@ -341,3 +343,9 @@ def test_codechef_preview_invalid_response(client: TestClient) -> None:
         response = client.post(CODECHEF_ENDPOINT, json={"username": "nachia"})
 
     assert response.status_code == 502
+
+
+def test_unsupported_platform_rejected(client: TestClient) -> None:
+    """Unsupported platform path parameter returns 422."""
+    response = client.post("/api/v1/coding/unknown_platform/preview", json={"username": "alice"})
+    assert response.status_code == 422

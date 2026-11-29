@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Codeforces-Live-1F8ACB?logo=codeforces&logoColor=white" alt="Codeforces">
   <img src="https://img.shields.io/badge/LeetCode-Live-FFA116?logo=leetcode&logoColor=white" alt="LeetCode">
   <img src="https://img.shields.io/badge/CodeChef-Live-5B4638?logo=codechef&logoColor=white" alt="CodeChef">
-  <img src="https://img.shields.io/badge/Tests-78%20passed-success" alt="Tests Passed">
+  <img src="https://img.shields.io/badge/Tests-79%20passed-success" alt="Tests Passed">
 </p>
 
 > **Your coding profile, at a glance.**
@@ -145,7 +145,7 @@ Example response:
   "avatar_url": null,
   "rating": 3087,
   "max_rating": 3087,
-  "rank": "1",
+  "rank": "7 Star",
   "max_rank": null,
   "profile_url": "https://www.codechef.com/users/nachia"
 }
