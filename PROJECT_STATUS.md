@@ -1,212 +1,339 @@
-# 📊 CurLi — Project Status
+<div align="center">
 
-> Living document tracking progress, architecture decisions, and what's next.
+# 📊 CurLi — Project Status & Vision
 
-**Last updated:** November 2026
+**Living document · Last updated November 2026**
 
----
+</div>
 
-## Current Stats
-
-| Metric | Value |
-|--------|-------|
-| **Tests** | 82 passing (fully offline) |
-| **Lint** | Ruff check + format clean (49 files) |
-| **Platforms** | Codeforces, LeetCode, CodeChef |
-| **Uptime** | Monitored via Better Stack (4 endpoints) |
-| **CI** | GitHub Actions (lint + test on every push/PR) |
-| **Deployment** | Render (Docker, free tier, auto-deploy) |
+<br>
 
 ---
 
-## 📁 Repository Structure
+## 📈 Current State — At a Glance
 
-```text
+| | Metric | Status |
+|:--:|--------|--------|
+| ✅ | **Tests** | 82 passing (fully offline, zero network calls) |
+| ✅ | **Code Quality** | Ruff lint + format clean across 49 files |
+| ✅ | **Platforms** | Codeforces • LeetCode • CodeChef |
+| ✅ | **Uptime** | 4 Better Stack monitors (backend + 3 platforms) |
+| ✅ | **CI/CD** | GitHub Actions → Render auto-deploy on every push |
+| ✅ | **Docs** | README, Backend README, Contributing, CoC, MIT License |
+
+<br>
+
+---
+
+## 📁 Repository Map
+
+```
 CurLi/
+│
+├── 📄 README.md                        # You are here
+├── 📊 PROJECT_STATUS.md                # This file — status & vision
+├── 🤝 CONTRIBUTING.md                  # How to contribute
+├── 📜 CODE_OF_CONDUCT.md              # Contributor Covenant v2.1
+├── ⚖️  LICENSE                          # MIT
+├── 🔧 render.yaml                      # Render deployment blueprint
+│
 ├── .github/
-│   ├── dependabot.yml                  # Automated dependency updates
+│   ├── dependabot.yml                  # Auto dependency updates
 │   └── workflows/
-│       ├── backend-ci.yml              # CI: ruff + pytest (Python 3.12)
-│       └── render-keepalive.yml        # Cron ping to keep Render awake
-├── README.md                           # Project overview & quick start
-├── PROJECT_STATUS.md                   # This file
-├── CONTRIBUTING.md                     # Contribution guidelines
-├── CODE_OF_CONDUCT.md                  # Contributor Covenant
-├── LICENSE                             # MIT License
-├── render.yaml                         # Render deployment blueprint
-└── backend/
-    ├── Dockerfile                      # python:3.12-slim, uvicorn on $PORT
-    ├── pyproject.toml                  # Dependencies & tool config
-    ├── README.md                       # Detailed backend documentation
+│       ├── backend-ci.yml              # Ruff + pytest on push/PR
+│       └── render-keepalive.yml        # Ping /health every ~3 min
+│
+└── backend/                            # ← THE BRAIN
+    ├── Dockerfile                      # python:3.12-slim, uvicorn
+    ├── pyproject.toml                  # Deps + Ruff/pytest config
+    ├── README.md                       # Full API docs
+    │
     ├── app/
-    │   ├── main.py                     # FastAPI app, lifespan, CORS, routes
+    │   ├── main.py                     # FastAPI app + lifespan
     │   ├── core/
-    │   │   ├── config.py               # Pydantic Settings
+    │   │   ├── config.py               # Pydantic Settings (env vars)
     │   │   └── telemetry.py            # Better Stack log shipper
-    │   ├── api/v1/coding.py            # POST /{platform}/preview routes
-    │   ├── schemas/coding.py           # Request/response schemas
+    │   ├── api/v1/coding.py            # POST /{platform}/preview
+    │   ├── schemas/coding.py           # Request/response Pydantic models
     │   ├── services/coding.py          # Service layer + TTL cache
     │   └── integrations/coding/
     │       ├── base.py                 # CodingPlatform Protocol
-    │       ├── exceptions.py           # Error hierarchy (400/404/502/504)
-    │       ├── models.py               # Canonical CodingProfile model
-    │       ├── codeforces/             # REST API client
-    │       ├── leetcode/               # GraphQL client
-    │       └── codechef/               # HTML parser client
-    ├── scripts/
-    │   ├── run_tests.py                # 5-stage test pipeline
-    │   └── smoke_*.py                  # Live network smoke tests
-    └── tests/
-        ├── conftest.py                 # Shared TestClient fixture
-        ├── test_health.py              # Health endpoint tests
-        ├── test_coding_api.py          # API route tests (mocked)
-        ├── test_coding_service.py      # Cache & service unit tests
-        ├── test_telemetry.py           # Telemetry unit tests
-        └── integrations/coding/        # Platform-specific tests
+    │       ├── exceptions.py           # Error hierarchy
+    │       ├── models.py               # Canonical CodingProfile
+    │       ├── codeforces/             # REST API → CodingProfile
+    │       ├── leetcode/               # GraphQL → CodingProfile
+    │       └── codechef/               # HTML scrape → CodingProfile
+    │
+    ├── tests/                          # 82 tests, all offline
+    └── scripts/
+        ├── run_tests.py                # 5-stage verification pipeline
+        └── smoke_*.py                  # Live API smoke tests
 ```
+
+<br>
 
 ---
 
-## ✅ Completed
+## ✅ What's Built & Working
 
-### Core Backend
-- **FastAPI application** with lifespan-managed shared `httpx.AsyncClient` connection pool
-- **Unified `CodingProfile` schema** — consistent response format across all platforms
-- **Parameterized route** — `POST /api/v1/coding/{platform}/preview` with `Literal` validation
-- **Deduplicated error handling** via `_fetch_profile_or_raise()` helper
-- **CORS middleware** with configurable origins
+### 🔌 Backend API
+- **FastAPI** app with lifespan-managed shared `httpx.AsyncClient` connection pool
+- **Unified `CodingProfile` schema** — every platform returns the exact same JSON shape
+- **Parameterized route** — `POST /api/v1/coding/{platform}/preview` with `Literal` type validation
+- **Deduplicated error handling** — single `_fetch_profile_or_raise()` helper maps exceptions → HTTP codes
+- **CORS middleware** — configurable origins for frontend integration
 
-### Platform Integrations
-- **Codeforces** — `/user.info` REST API
-- **LeetCode** — `matchedUser` + `userContestRanking` GraphQL queries
-- **CodeChef** — HTML scraping with `html.parser.HTMLParser` (stack-based capture), star→rank mapping
+### 🌐 Platform Integrations
+| Platform | Method | Key Details |
+|----------|--------|-------------|
+| **Codeforces** | REST API (`/user.info`) | Official public API, no auth needed |
+| **LeetCode** | GraphQL (`matchedUser`, `userContestRanking`) | Public endpoint, no auth needed |
+| **CodeChef** | HTML scraping (`HTMLParser`) | No free API — parses profile page, stack-based tag capture, star→rank mapping |
 
-### Performance & Observability
-- **In-memory TTL cache** — bounded `OrderedDict` with configurable TTL and max size
-- **Better Stack telemetry** — non-blocking `BetterStackShipper` shipping `api_request` and `deploy_boot` events
-- **Uptime monitoring** — 4 Better Stack monitors (backend health + 3 platform previews) with status badges
+### ⚡ Performance & Observability
+- **In-memory TTL cache** — bounded `OrderedDict` with configurable TTL (default 5 min) and max size (default 512)
+- **Better Stack telemetry** — non-blocking shipper sending `api_request` and `deploy_boot` JSON events
+- **Uptime monitoring** — 4 endpoints monitored 24/7, status badges in README
 
-### Testing & Code Quality
+### 🧪 Testing & Quality
 - **82 tests** — fully offline using `httpx.MockTransport` and mocked services
-- **Ruff** — lint + format enforcement across all 49 files
-- **5-stage test pipeline** — `scripts/run_tests.py` runs lint → format → platform tests → full regression
+- **Ruff** — lint + format enforcement, 100-char line length, clean across all 49 files
+- **5-stage pipeline** — `scripts/run_tests.py`: ruff check → ruff format → LeetCode tests → CF tests → CC tests → full regression
 
-### CI/CD & Deployment
-- **GitHub Actions CI** — runs on every push/PR to `main`
-- **Render deployment** — Docker container, auto-deploy from GitHub
-- **Keep-alive cron** — prevents Render free-tier spin-down
-- **Dependabot** — automated dependency updates
+### 🚀 CI/CD & Deployment
+- **GitHub Actions CI** — lint + test on every push and PR to `main`
+- **Render** — Docker-based auto-deploy, free tier
+- **Keep-alive cron** — GitHub Actions pings `/health` every ~3 min to prevent cold starts
+- **Dependabot** — automated dependency updates for Python packages and GitHub Actions
 
-### Documentation
-- Root README with architecture overview, quick start, status badges
-- Backend README with full API reference, examples, configuration
-- Contributing guide and Code of Conduct
-- MIT License
+<br>
 
 ---
 
-## 🔮 What's Next — Immediate
+## 🔮 Immediate Next Steps
 
-| Priority | Feature | Notes |
-|----------|---------|-------|
-| 🔴 High | **GitHub profile integration** | Repos, contributions, commit streaks, languages |
-| 🔴 High | **Cross-platform aggregated endpoint** | All platform profiles in one API call |
-| 🟡 Medium | **User accounts & auth** | Firebase / Supabase, persistent profiles |
-| 🟡 Medium | **Database layer** | PostgreSQL for user data, solve history, streaks |
-| 🟡 Medium | **Redis distributed cache** | Needed for horizontal scaling |
-| 🟢 Low | **Rate limiting** | Per-IP or per-key throttling at the API layer |
+| Priority | Feature | What It Involves |
+|:--------:|---------|-----------------|
+| 🔴 | **GitHub profile integration** | GitHub REST/GraphQL API — repos, stars, contributions, commit streaks, top languages |
+| 🔴 | **Cross-platform aggregated endpoint** | `POST /api/v1/coding/aggregate` — all platforms in one call |
+| 🟡 | **User accounts & auth** | Firebase Auth or Supabase — Google/GitHub OAuth |
+| 🟡 | **Database layer** | PostgreSQL for persistent user data, solve history, streaks |
+| 🟡 | **Redis cache upgrade** | Replace in-memory TTL cache for multi-instance scaling |
+| 🟢 | **Rate limiting** | Per-IP throttling at the API layer |
+
+<br>
 
 ---
 
-## 📱 The Vision — CurLi Flutter App
+<br>
 
-> **The end goal: a full-fledged Flutter app that becomes the one place every competitive programmer checks daily.**
+<div align="center">
 
-### Core Features
+# 📱 The Vision — CurLi App
 
-#### 🏆 Cross-Platform Leaderboards
-- Unified ranking system that combines stats from **Codeforces + LeetCode + CodeChef + GitHub**
-- Weighted scoring algorithm (rating, problems solved, contest participation, GitHub contributions)
-- Global leaderboard, friends leaderboard, and college/org leaderboards
-- Filter by platform, time range, and region
+### *The one place every competitive programmer opens daily.*
 
-#### 🔥 Solve Streaks
-- Track daily problem-solving activity **across all platforms** in one place
-- Streak counter with longest-streak records
-- Streak freeze mechanism (like Duolingo)
-- Daily solve targets and progress tracking
-- Push notification reminders to keep the streak alive
+**Flutter · iOS · Android · Web**
 
-#### 🐙 GitHub Deep Tracking
-- Full GitHub profile integration — not just stars, but **contributions, commit streaks, top languages, repo activity**
-- Contribution heatmap synced with coding platform activity
-- Track open-source contributions alongside competitive programming progress
+</div>
 
-#### ⚔️ 1v1 Challenges
-- Challenge a friend (or get matched with a random opponent)
-- System picks a random competitive programming question (from a curated pool or platform API)
-- Timed head-to-head — both players solve the same problem, fastest correct solution wins
-- ELO-style rating for challenge matches
-- Challenge history and win/loss stats
+<br>
 
-#### 👤 Profile & Social
-- Beautiful unified profile card — all platforms, all stats, one view
-- Shareable profile cards (image export for social media / LinkedIn)
-- Friends & following system
-- Activity feed — see what your friends are solving
+CurLi isn't just an API — the endgame is a **full-fledged Flutter app** that brings together everything a competitive programmer cares about into one beautiful, addictive experience.
 
-#### 🎮 Gamification
-- Achievement badges (100-day streak, first 1v1 win, reached Expert on CF, etc.)
-- Weekly and monthly challenges
-- Team competitions and tournaments
-- XP system with levels
+<br>
 
-### Tech Stack (Planned)
+### 🏆 Cross-Platform Leaderboards
 
-| Layer | Technology | Notes |
-|-------|-----------|-------|
-| **Mobile + Web** | Flutter (Dart) | Single codebase for iOS, Android, Web |
-| **State Management** | Riverpod / Bloc | TBD |
-| **Backend API** | FastAPI (Python) | ✅ Already built — CurLi backend |
-| **Auth** | Firebase Auth / Supabase | Google, GitHub OAuth |
-| **Database** | PostgreSQL + Redis | User data, leaderboards, caching |
-| **Push Notifications** | Firebase Cloud Messaging | Streak reminders, challenge invites |
-| **Hosting** | Render / Railway / GCP | Backend already on Render |
+> *Who's the best all-rounder? Not just on one platform — across ALL of them.*
 
-### App Architecture (High-Level)
+- **Unified ranking** that combines Codeforces rating + LeetCode problems + CodeChef stars + GitHub contributions
+- **Weighted scoring algorithm** — contest ratings, problems solved, participation frequency, open-source work
+- **Multiple leaderboard types:**
+  - 🌍 Global — compete with the world
+  - 👥 Friends — just your circle
+  - 🏫 College / Organization — represent your team
+- **Filters** — by platform, time range (weekly/monthly/all-time), region
+- **Live updates** — leaderboard refreshes as people solve and compete
+
+<br>
+
+### 🔥 Solve Streaks
+
+> *Like Duolingo streaks, but for competitive programming.*
+
+- **Unified daily tracker** — counts solves across Codeforces, LeetCode, CodeChef, and GitHub in ONE streak
+- **Streak counter** with longest-streak records and personal bests
+- **Streak freeze** — miss a day? Use a freeze (earned or purchased) to protect your streak
+- **Daily targets** — set custom goals (e.g., "2 problems/day") and track progress
+- **Push notifications** — *"You're 1 problem away from 100 days! Don't break it 🔥"*
+- **Heatmap visualization** — GitHub-style contribution grid showing your coding activity
+
+<br>
+
+### 🐙 GitHub Deep Tracking
+
+> *Your open-source life, side by side with your competitive programming journey.*
+
+Not just stars and followers — CurLi tracks what actually matters:
+
+- **Contribution streaks** — longest commit streak, active days
+- **Top languages** — across all repos, weighted by recent activity
+- **Repo activity** — stars, forks, PRs opened/merged
+- **Contribution heatmap** — synced and overlaid with coding platform activity
+- **Open-source score** — quantified impact across the ecosystem
+
+<br>
+
+### ⚔️ 1v1 Challenges
+
+> *Think you're faster? Prove it.*
+
+The killer feature. Head-to-head coding battles:
+
+- **Challenge a friend** or get **matched with a random opponent** at your skill level
+- **Random question** — system picks a CP problem from a curated pool (or pulls from platform APIs)
+- **Timed battle** — both players see the same problem, same timer. Fastest correct solution wins.
+- **ELO rating system** — separate challenge rating that goes up/down based on wins and opponent strength
+- **Challenge history** — full win/loss record, stats, replays
+- **Formats:**
+  - ⚡ Speed Round — 1 easy problem, 5 min
+  - 🧠 Strategy Round — 1 medium problem, 15 min
+  - 🏔️ Endurance — 3 problems, 45 min
+
+<br>
+
+### 👤 Unified Profile Cards
+
+> *One card to flex them all.*
+
+- **Beautiful profile card** — all platforms, all ratings, all stats in one glanceable view
+- **Shareable** — export as image for Twitter, LinkedIn, Discord, WhatsApp
+- **Customizable** — choose which platforms to show, pick themes/colors
+- **Embeddable** — use as GitHub README badge or portfolio widget
+
+<br>
+
+### 🎮 Gamification & Social
+
+> *Make grinding fun.*
+
+- **Achievement badges:**
+  - 🔥 `Inferno` — 100-day solve streak
+  - ⚔️ `Duelist` — win your first 1v1 challenge
+  - 🌟 `Rising Star` — reach Expert on Codeforces
+  - 🐙 `Open Sourcerer` — 500 GitHub contributions
+  - 🏆 `All-Rounder` — active on 3+ platforms
+- **XP & Levels** — earn XP from solves, streaks, challenges, contributions
+- **Weekly challenges** — platform-wide events with prizes/badges
+- **Monthly tournaments** — bracket-style 1v1 tournament
+- **Team competitions** — form teams, compete in org-level leaderboards
+
+<br>
+
+---
+
+<br>
+
+## 🛠️ Planned Tech Stack
+
+| Layer | Tech | Why |
+|:------|:-----|:----|
+| **App** | Flutter (Dart) | Single codebase → iOS, Android, Web |
+| **State** | Riverpod / Bloc | TBD — will decide during Flutter phase |
+| **Backend** | FastAPI (Python) | ✅ Already built and deployed |
+| **Auth** | Firebase Auth / Supabase | Google + GitHub OAuth, JWT tokens |
+| **Database** | PostgreSQL | Users, profiles, streaks, challenges, leaderboards |
+| **Cache** | Redis | TTL cache upgrade + real-time leaderboard sorted sets |
+| **Notifications** | Firebase Cloud Messaging | Streak reminders, challenge invites, rating alerts |
+| **Hosting** | Render → GCP/AWS | Backend already on Render, scale when needed |
+| **Monitoring** | Better Stack | ✅ Already set up — telemetry + uptime |
+
+<br>
+
+## 🏛️ Full System Architecture (Planned)
 
 ```
-Flutter App (iOS / Android / Web)
-  │
-  ├── Auth (Firebase / Supabase)
-  │
-  ├── CurLi Backend API (FastAPI)
-  │     ├── /api/v1/coding/{platform}/preview    ← ✅ exists
-  │     ├── /api/v1/coding/aggregate              ← planned
-  │     ├── /api/v1/github/{username}/profile      ← planned
-  │     ├── /api/v1/leaderboard                    ← planned
-  │     ├── /api/v1/streaks/{user_id}              ← planned
-  │     ├── /api/v1/challenges                     ← planned
-  │     └── /api/v1/users                          ← planned
-  │
-  ├── PostgreSQL
-  │     ├── users, profiles, streaks
-  │     ├── challenges, matches, results
-  │     └── leaderboard snapshots
-  │
-  └── Redis
-        ├── Profile TTL cache (upgraded from in-memory)
-        └── Real-time leaderboard sorted sets
+┌──────────────────────────────────────────────────────────┐
+│                   Flutter App                            │
+│              (iOS · Android · Web)                       │
+│                                                          │
+│  ┌──────────┐  ┌──────────┐  ┌───────┐  ┌───────────┐  │
+│  │Dashboard │  │Leaderboard│  │Streaks│  │ 1v1       │  │
+│  │  View    │  │  View    │  │ View  │  │ Challenge │  │
+│  └────┬─────┘  └────┬─────┘  └───┬───┘  └─────┬─────┘  │
+│       └──────────────┴────────────┴────────────┘        │
+│                        │                                 │
+└────────────────────────┼─────────────────────────────────┘
+                         │  HTTPS / JWT
+                         ▼
+┌────────────────────────────────────────────────────────────┐
+│                 CurLi Backend (FastAPI)                     │
+│                                                            │
+│  Existing (✅)                    Planned (🔮)             │
+│  ─────────────                    ───────────              │
+│  POST /{platform}/preview         POST /aggregate          │
+│  GET  /health                     GET  /leaderboard        │
+│                                   GET  /streaks/{user}     │
+│                                   POST /challenges         │
+│                                   CRUD /users              │
+│                                   GET  /github/{user}      │
+│                                                            │
+│  ┌─────────────┐  ┌──────────┐  ┌──────────────────────┐  │
+│  │ TTL Cache   │  │ Telemetry│  │ Platform Registry    │  │
+│  │ (→ Redis)   │  │ (Better  │  │ CF · LC · CC · GH    │  │
+│  │             │  │  Stack)  │  │                      │  │
+│  └──────┬──────┘  └──────────┘  └──────────┬───────────┘  │
+│         │                                   │              │
+└─────────┼───────────────────────────────────┼──────────────┘
+          │                                   │
+          ▼                                   ▼
+   ┌──────────┐                     ┌──────────────────┐
+   │  Redis   │                     │ External APIs    │
+   │          │                     │                  │
+   │ • Cache  │                     │ • CF REST API    │
+   │ • Sorted │                     │ • LC GraphQL     │
+   │   Sets   │                     │ • CC HTML scrape │
+   └──────────┘                     │ • GitHub API     │
+          │                         └──────────────────┘
+          │
+   ┌──────────────┐    ┌──────────────┐
+   │ PostgreSQL   │    │ Firebase     │
+   │              │    │              │
+   │ • users      │    │ • Auth (JWT) │
+   │ • profiles   │    │ • Push notif │
+   │ • streaks    │    │ • FCM tokens │
+   │ • challenges │    │              │
+   │ • matches    │    └──────────────┘
+   │ • leaderboard│
+   └──────────────┘
 ```
+
+<br>
 
 ---
 
 ## 🏗️ Architecture Decisions
 
 | Decision | Rationale |
-|----------|-----------|
-| `html.parser.HTMLParser` over regex for CodeChef | More robust, handles nested tags via stack-based captures |
-| In-process TTL cache over Redis | Zero infrastructure for single-instance; Redis upgrade path documented |
-| Parameterized `/{platform}/preview` route | Avoids route duplication; `Literal` type validates at framework level |
-| Shared `httpx.AsyncClient` via lifespan | Connection pooling, proper cleanup on shutdown |
-| Better Stack over self-hosted metrics | Zero ops overhead, free tier sufficient for current scale |
+|:---------|:----------|
+| `HTMLParser` over regex for CodeChef | Stack-based tag capture handles nested HTML reliably |
+| In-memory TTL cache (for now) | Zero infra for single instance; Redis upgrade path ready |
+| `/{platform}/preview` parameterized route | Avoids duplication; `Literal` type validates at framework level |
+| Shared `httpx.AsyncClient` via lifespan | Connection pooling + proper cleanup on shutdown |
+| Better Stack for observability | Zero ops overhead, free tier covers current scale |
+| Flutter for the app | Single codebase for iOS + Android + Web; Dart is fast |
+| PostgreSQL over NoSQL | Leaderboards & challenges need relational queries + sorted data |
+
+<br>
+
+---
+
+<div align="center">
+<br>
+
+**📋 This is a living document. Updated as CurLi evolves.**
+
+**Star the repo ⭐ · [Contribute](CONTRIBUTING.md) · [Read the API docs](backend/README.md)**
+
+</div>
