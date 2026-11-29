@@ -1,0 +1,31 @@
+name: 🌐 New Platform Request
+description: Request or propose a new coding platform integration (e.g., AtCoder, GitHub, HackerRank)
+title: "[Platform]: "
+labels: ["enhancement", "platform"]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform Name
+      placeholder: "e.g., AtCoder, HackerRank, GitHub"
+    validations:
+      required: true
+  - type: input
+    id: api_url
+    attributes:
+      label: Public API / Profile URL
+      description: Link to public API docs or a sample profile page.
+      placeholder: "https://..."
+  - type: textarea
+    id: fields
+    attributes:
+      label: Available Profile Fields
+      description: Which CodingProfile fields can be fetched (rating, max_rating, rank, avatar, etc.)?
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to implement this integration myself!
