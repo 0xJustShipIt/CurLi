@@ -14,8 +14,8 @@
 
 | | Metric | Status |
 |:--:|--------|--------|
-| ✅ | **Tests** | 82 passing (fully offline, zero network calls) |
-| ✅ | **Code Quality** | Ruff lint + format clean across 49 files |
+| ✅ | **Tests** | 84 passing (fully offline, zero network calls) |
+| ✅ | **Code Quality** | Ruff lint + format clean across 50 files |
 | ✅ | **Platforms** | Codeforces • LeetCode • CodeChef |
 | ✅ | **Uptime** | 4 Better Stack monitors (backend + 3 platforms) |
 | ✅ | **CI/CD** | GitHub Actions → Render auto-deploy on every push |
@@ -65,7 +65,7 @@ CurLi/
     │       ├── leetcode/               # GraphQL → CodingProfile
     │       └── codechef/               # HTML scrape → CodingProfile
     │
-    ├── tests/                          # 82 tests, all offline
+    ├── tests/                          # 84 tests, all offline
     └── scripts/
         ├── run_tests.py                # 5-stage verification pipeline
         └── smoke_*.py                  # Live API smoke tests
@@ -97,8 +97,8 @@ CurLi/
 - **Uptime monitoring** — 4 endpoints monitored 24/7, status badges in README
 
 ### 🧪 Testing & Quality
-- **82 tests** — fully offline using `httpx.MockTransport` and mocked services
-- **Ruff** — lint + format enforcement, 100-char line length, clean across all 49 files
+- **84 tests** — fully offline using `httpx.MockTransport` and mocked services
+- **Ruff** — lint + format enforcement, 100-char line length, clean across all 50 files
 - **5-stage pipeline** — `scripts/run_tests.py`: ruff check → ruff format → LeetCode tests → CF tests → CC tests → full regression
 
 ### 🚀 CI/CD & Deployment

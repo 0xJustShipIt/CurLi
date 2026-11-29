@@ -18,3 +18,23 @@ def test_root_redirects_to_docs(client: TestClient) -> None:
     response = client.get("/", follow_redirects=False)
     assert response.status_code in (301, 302, 307, 308)
     assert response.headers["location"] == "/docs"
+
+
+def test_docs_serves_caffeine_swagger_ui(client: TestClient) -> None:
+    """Custom /docs should render cleanly with the caffeine theme."""
+    response = client.get("/docs")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "curli-coffee-bar" in response.text
+    assert "Dark Roast API" in response.text
+    assert '"defaultModelsExpandDepth": -1' in response.text
+
+
+def test_openapi_schema_loads(client: TestClient) -> None:
+    """OpenAPI JSON should load cleanly with the decluttered metadata."""
+    response = client.get("/openapi.json")
+    assert response.status_code == 200
+    schema = response.json()
+    assert schema["info"]["title"] == "CurLi API"
+    assert "/health" in schema["paths"]
+    assert "/api/v1/coding/{platform}/preview" in schema["paths"]

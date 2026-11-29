@@ -80,20 +80,10 @@ async def _fetch_profile_or_raise(
     response_model=CodingProfileResponse,
     status_code=status.HTTP_200_OK,
     summary="Preview a coding profile",
-    description="""
-Fetch a user's **public** profile from a supported competitive programming platform
-and return it as a normalized **CurLi CodingProfile**.
-
-### Supported platforms
-- `codeforces` — Official Codeforces API (case-sensitive handle, e.g. `Benq`, `tourist`)
-- `leetcode` — Public LeetCode GraphQL (e.g. `cpcs`, `neetcode`)
-- `codechef` — Public CodeChef profile (e.g. `nachia`, `gennady.korotkevich`)
-
-### What you get back
-- Current and peak **rating + rank** (when available)
-- **Display name** and **Avatar URL** (when available)
-- Canonical **profile URL**
-""",
+    description=(
+        "Fetch a public profile from **Codeforces** (`Benq`), **LeetCode** (`cpcs`), "
+        "or **CodeChef** (`nachia`) and return it as a normalized `CodingProfile`."
+    ),
     responses=_RESPONSES,
 )
 async def preview_coding_profile(

@@ -19,7 +19,7 @@ No API keys. No auth walls. No paid servers. Just `POST` a username and ship. �
 
 <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI"></a>
 <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg" alt="Render Keep-Alive"></a>
-<img src="https://img.shields.io/badge/Tests-82%20passed-success" alt="Tests Passed">
+<img src="https://img.shields.io/badge/Tests-84%20passed-success" alt="Tests Passed">
 <img src="https://img.shields.io/badge/Infra-100%25%20Free--Tier-ff69b4" alt="100% Free-Tier">
 <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
 
@@ -227,7 +227,7 @@ No `.env` gymnastics. No Docker required locally. No database to install.
 CurLi/
 ├── backend/              → FastAPI service (the brain)
 │   ├── app/              → Routes, services, platform integrations
-│   ├── tests/            → 82 offline tests (zero network flake)
+│   ├── tests/            → 84 offline tests (zero network flake)
 │   └── scripts/          → 5-stage test runner + live smoke scripts
 ├── .github/              → CI, keep-alive cron, Dependabot, PR & issue templates
 ├── render.yaml           → Render Docker blueprint (free plan)
@@ -259,7 +259,7 @@ Live, tested, monitored, and costing `$0`.
 - [x] CORS middleware
 - [x] Better Stack telemetry & uptime monitoring
 - [x] CI/CD — GitHub Actions + Render auto-deploy
-- [x] 82 tests, Ruff lint/format, full docs
+- [x] 84 tests, Ruff lint/format, full docs
 
 </td><td>
 
