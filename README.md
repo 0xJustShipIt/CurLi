@@ -126,17 +126,107 @@ See the [Backend README](backend/README.md) for full API docs, configuration, de
 
 ## 🗺️ Roadmap
 
+### ✅ Phase 1 — Backend API (Done)
 - [x] Codeforces integration (REST API)
 - [x] LeetCode integration (GraphQL)
 - [x] CodeChef integration (HTML scraping)
 - [x] In-memory TTL cache with bounded size
 - [x] Better Stack telemetry & uptime monitoring
 - [x] CI/CD with GitHub Actions + Render
-- [ ] GitHub profile integration
-- [ ] Cross-platform aggregated endpoint
-- [ ] Frontend / dashboard UI
+
+### 🔨 Phase 2 — Expand & Connect
+- [ ] GitHub profile integration (repos, contributions, streaks, languages)
+- [ ] Cross-platform aggregated endpoint (all profiles in one call)
+- [ ] User accounts with auth (Firebase / Supabase)
+- [ ] Database layer for persistent profiles & history
 - [ ] Redis distributed cache for horizontal scaling
-- [ ] User accounts & saved profiles
+
+### 📱 Phase 3 — Flutter App
+- [ ] Flutter mobile + web app (single codebase)
+- [ ] Unified dashboard — all platform stats at a glance
+- [ ] **Cross-platform leaderboards** — rank users across Codeforces, LeetCode, CodeChef, and GitHub combined
+- [ ] **Solve streaks** — track daily solves across all platforms, maintain streak counters
+- [ ] **GitHub deep tracking** — contributions, commit streaks, top languages, repo stats
+- [ ] **1v1 Challenges** — challenge friends with a random competitive programming question, timed head-to-head
+- [ ] Profile cards — shareable, beautiful profile summary images
+- [ ] Push notifications — streak reminders, challenge invites, rating changes
+
+### 🚀 Phase 4 — Social & Gamification
+- [ ] Friends & following system
+- [ ] Global & friends-only leaderboards
+- [ ] Achievement badges (100-day streak, first 1v1 win, etc.)
+- [ ] Weekly/monthly challenges & tournaments
+- [ ] Team competitions
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please read our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+---
+
+<div align="center">
+
+Made with ❤️ by [0xJustShipIt](https://github.com/0xJustShipIt)
+
+</div>
+
+
+See the [Backend README](backend/README.md) for full API docs, configuration, deployment, and testing instructions.
+
+---
+
+## 📂 Project Structure
+
+| Path | Description |
+|------|-------------|
+| [`backend/`](backend/README.md) | FastAPI service — integrations, caching, telemetry, tests, CI |
+| [`render.yaml`](render.yaml) | Render deployment blueprint |
+| [`.github/workflows/`](.github/workflows/) | CI pipeline + keep-alive cron |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | Detailed progress tracker |
+
+---
+
+## 🗺️ Roadmap
+
+### ✅ Phase 1 — Backend API (Done)
+- [x] Codeforces integration (REST API)
+- [x] LeetCode integration (GraphQL)
+- [x] CodeChef integration (HTML scraping)
+- [x] In-memory TTL cache with bounded size
+- [x] Better Stack telemetry & uptime monitoring
+- [x] CI/CD with GitHub Actions + Render
+
+### 🔨 Phase 2 — Expand & Connect
+- [ ] GitHub profile integration (repos, contributions, streaks, languages)
+- [ ] Cross-platform aggregated endpoint (all profiles in one call)
+- [ ] User accounts with auth (Firebase / Supabase)
+- [ ] Database layer for persistent profiles & history
+- [ ] Redis distributed cache for horizontal scaling
+
+### 📱 Phase 3 — Flutter App
+- [ ] Flutter mobile + web app (single codebase)
+- [ ] Unified dashboard — all platform stats at a glance
+- [ ] **Cross-platform leaderboards** — rank users across Codeforces, LeetCode, CodeChef, and GitHub combined
+- [ ] **Solve streaks** — track daily solves across all platforms, maintain streak counters
+- [ ] **GitHub deep tracking** — contributions, commit streaks, top languages, repo stats
+- [ ] **1v1 Challenges** — challenge friends with a random competitive programming question, timed head-to-head
+- [ ] Profile cards — shareable, beautiful profile summary images
+- [ ] Push notifications — streak reminders, challenge invites, rating changes
+
+### 🚀 Phase 4 — Social & Gamification
+- [ ] Friends & following system
+- [ ] Global & friends-only leaderboards
+- [ ] Achievement badges (100-day streak, first 1v1 win, etc.)
+- [ ] Weekly/monthly challenges & tournaments
+- [ ] Team competitions
 
 ---
 

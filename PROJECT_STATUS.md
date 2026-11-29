@@ -105,16 +105,99 @@ CurLi/
 
 ---
 
-## 🔮 What's Next
+## 🔮 What's Next — Immediate
 
 | Priority | Feature | Notes |
 |----------|---------|-------|
-| 🔴 High | **GitHub profile integration** | Listed as "coming soon" in codebase |
-| 🟡 Medium | **Cross-platform aggregated endpoint** | Merge profiles across platforms in one call |
-| 🟡 Medium | **Frontend / dashboard UI** | Visual profile cards, comparison view |
-| 🟢 Low | **Redis distributed cache** | Needed only for horizontal scaling |
-| 🟢 Low | **User accounts & saved profiles** | Database layer, auth, persistence |
+| 🔴 High | **GitHub profile integration** | Repos, contributions, commit streaks, languages |
+| 🔴 High | **Cross-platform aggregated endpoint** | All platform profiles in one API call |
+| 🟡 Medium | **User accounts & auth** | Firebase / Supabase, persistent profiles |
+| 🟡 Medium | **Database layer** | PostgreSQL for user data, solve history, streaks |
+| 🟡 Medium | **Redis distributed cache** | Needed for horizontal scaling |
 | 🟢 Low | **Rate limiting** | Per-IP or per-key throttling at the API layer |
+
+---
+
+## 📱 The Vision — CurLi Flutter App
+
+> **The end goal: a full-fledged Flutter app that becomes the one place every competitive programmer checks daily.**
+
+### Core Features
+
+#### 🏆 Cross-Platform Leaderboards
+- Unified ranking system that combines stats from **Codeforces + LeetCode + CodeChef + GitHub**
+- Weighted scoring algorithm (rating, problems solved, contest participation, GitHub contributions)
+- Global leaderboard, friends leaderboard, and college/org leaderboards
+- Filter by platform, time range, and region
+
+#### 🔥 Solve Streaks
+- Track daily problem-solving activity **across all platforms** in one place
+- Streak counter with longest-streak records
+- Streak freeze mechanism (like Duolingo)
+- Daily solve targets and progress tracking
+- Push notification reminders to keep the streak alive
+
+#### 🐙 GitHub Deep Tracking
+- Full GitHub profile integration — not just stars, but **contributions, commit streaks, top languages, repo activity**
+- Contribution heatmap synced with coding platform activity
+- Track open-source contributions alongside competitive programming progress
+
+#### ⚔️ 1v1 Challenges
+- Challenge a friend (or get matched with a random opponent)
+- System picks a random competitive programming question (from a curated pool or platform API)
+- Timed head-to-head — both players solve the same problem, fastest correct solution wins
+- ELO-style rating for challenge matches
+- Challenge history and win/loss stats
+
+#### 👤 Profile & Social
+- Beautiful unified profile card — all platforms, all stats, one view
+- Shareable profile cards (image export for social media / LinkedIn)
+- Friends & following system
+- Activity feed — see what your friends are solving
+
+#### 🎮 Gamification
+- Achievement badges (100-day streak, first 1v1 win, reached Expert on CF, etc.)
+- Weekly and monthly challenges
+- Team competitions and tournaments
+- XP system with levels
+
+### Tech Stack (Planned)
+
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| **Mobile + Web** | Flutter (Dart) | Single codebase for iOS, Android, Web |
+| **State Management** | Riverpod / Bloc | TBD |
+| **Backend API** | FastAPI (Python) | ✅ Already built — CurLi backend |
+| **Auth** | Firebase Auth / Supabase | Google, GitHub OAuth |
+| **Database** | PostgreSQL + Redis | User data, leaderboards, caching |
+| **Push Notifications** | Firebase Cloud Messaging | Streak reminders, challenge invites |
+| **Hosting** | Render / Railway / GCP | Backend already on Render |
+
+### App Architecture (High-Level)
+
+```
+Flutter App (iOS / Android / Web)
+  │
+  ├── Auth (Firebase / Supabase)
+  │
+  ├── CurLi Backend API (FastAPI)
+  │     ├── /api/v1/coding/{platform}/preview    ← ✅ exists
+  │     ├── /api/v1/coding/aggregate              ← planned
+  │     ├── /api/v1/github/{username}/profile      ← planned
+  │     ├── /api/v1/leaderboard                    ← planned
+  │     ├── /api/v1/streaks/{user_id}              ← planned
+  │     ├── /api/v1/challenges                     ← planned
+  │     └── /api/v1/users                          ← planned
+  │
+  ├── PostgreSQL
+  │     ├── users, profiles, streaks
+  │     ├── challenges, matches, results
+  │     └── leaderboard snapshots
+  │
+  └── Redis
+        ├── Profile TTL cache (upgraded from in-memory)
+        └── Real-time leaderboard sorted sets
+```
 
 ---
 
