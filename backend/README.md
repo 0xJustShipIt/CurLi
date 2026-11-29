@@ -5,7 +5,7 @@
   <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg" alt="Render Keep-Alive"></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Tests-84%20passed-success" alt="Tests Passed">
+  <img src="https://img.shields.io/badge/Tests-85%20passed-success" alt="Tests Passed">
   <img src="https://img.shields.io/badge/Infra-100%25%20Free--Tier-brightgreen" alt="100% Free-Tier">
 </p>
 
@@ -225,7 +225,7 @@ python scripts/run_tests.py
 pytest -v
 ```
 
-All 84 tests run **100% offline** via `httpx.MockTransport` and mocked services — fast and flake-free.
+All 85 tests run **100% offline** via `httpx.MockTransport` and mocked services — fast and flake-free.
 
 ### Optional Live Smoke Tests
 
@@ -363,7 +363,7 @@ GitHub Actions runs on every push and PR to `main`/`master` (for free, of course
 1. Install dependencies (with `pip` caching)
 2. `ruff check .` — lint
 3. `ruff format --check .` — formatting
-4. `pytest -v --tb=short` — full 84-test suite
+4. `pytest -v --tb=short` — full 85-test suite
 
 See [`.github/workflows/backend-ci.yml`](../.github/workflows/backend-ci.yml). Zero secrets required.
 

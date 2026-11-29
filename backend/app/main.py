@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.api.v1 import coding as coding_v1
 from app.core.config import settings
-from app.core.docs_theme import render_api_docs
+from app.core.docs_theme import render_api_docs, render_favicon
 from app.core.telemetry import BetterStackShipper
 from app.services.coding import ProfileTTLCache
 
@@ -140,6 +140,13 @@ async def health() -> dict[str, str]:
 
 
 # ── Docs & Root redirect ──────────────────────────────────────────────────────
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon() -> Response:
+    """Serve the minimalist vector favicon."""
+    return render_favicon()
 
 
 @app.get("/docs", include_in_schema=False)
