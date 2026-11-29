@@ -20,13 +20,13 @@ def test_root_redirects_to_docs(client: TestClient) -> None:
     assert response.headers["location"] == "/docs"
 
 
-def test_docs_serves_caffeine_swagger_ui(client: TestClient) -> None:
-    """Custom /docs should render cleanly with the caffeine theme."""
+def test_docs_serves_custom_swagger_ui(client: TestClient) -> None:
+    """Custom /docs should render cleanly with the minimalist espresso theme."""
     response = client.get("/docs")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "curli-coffee-bar" in response.text
-    assert "Dark Roast API" in response.text
+    assert "--espresso-bg" in response.text
+    assert "Dark Roast" not in response.text
     assert '"defaultModelsExpandDepth": -1' in response.text
 
 

@@ -32,7 +32,7 @@ tags_metadata = [
     },
     {
         "name": "Health",
-        "description": "Quick espresso shot — verify the API is awake.",
+        "description": "Service liveness check.",
     },
 ]
 
@@ -81,16 +81,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     lifespan=lifespan,
     title="CurLi API",
-    summary="Your coding profile, freshly brewed — 100% free-tier REST API.",
+    summary="Your coding profile, at a glance.",
     description=(
-        "One endpoint, unified JSON across **Codeforces**, **LeetCode**, and **CodeChef** "
-        "(GitHub brewing soon). Zero API keys, zero clutter."
+        "Normalized coding profile API for **Codeforces**, **LeetCode**, and **CodeChef**."
     ),
     version="0.1.0",
-    license_info={
-        "name": "MIT",
-        "url": "https://opensource.org/licenses/MIT",
-    },
     openapi_tags=tags_metadata,
     docs_url=None,
     redoc_url=None,
@@ -159,10 +154,10 @@ async def health() -> dict[str, str]:
 
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui() -> HTMLResponse:
-    """Serve the caffeine-themed, decluttered Swagger UI."""
+    """Serve the minimalist themed Swagger UI."""
     return render_caffeine_swagger_ui(
         openapi_url=app.openapi_url or "/openapi.json",
-        title=f"☕ {app.title} — Dark Roast",
+        title=app.title,
         swagger_ui_parameters=_SWAGGER_UI_PARAMETERS,
     )
 
