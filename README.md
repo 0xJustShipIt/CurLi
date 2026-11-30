@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="CurLi Logo" width="128" />
-
-# CurLi
+<img src="assets/logo.png" alt="CurLi Logo" width="240" />
 
 ### One API. Every Competitive Programmer. Zero Cost. 💸
 
