@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="CurLi Logo" width="88" />
+
 # 📊 CurLi — Project Status & Vision
 
 **Living document · Last updated November 2026**

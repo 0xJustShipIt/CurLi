@@ -1,3 +1,5 @@
+<img src="../assets/logo.png" alt="CurLi Logo" width="84" align="right" />
+
 # ⚡ CurLi Backend
 
 <p align="left">

@@ -1,20 +1,11 @@
 """Minimalist Scalar API Reference renderer with a pastel caffeine palette."""
 
 import json
+from pathlib import Path
 
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse
 
-# Bespoke minimalist vector cup mark (oat-milk cream & pastel caramel on cocoa).
-FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#3e2b23"/>
-  <path d="M23.5 22c0-2.5 2.5-3 2.5-5.5M31.5 22c0-2.5 2.5-3 2.5-5.5"
-        fill="none" stroke="#d69b72" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M16 28h23v11c0 6.5-5 11.5-11.5 11.5S16 45.5 16 39V28z" fill="#faf4ec"/>
-  <path d="M39 30.5h4.5a4.5 4.5 0 0 1 0 9H39"
-        fill="none" stroke="#faf4ec" stroke-width="3.8"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 53.5h19" fill="none" stroke="#d69b72" stroke-width="3.2" stroke-linecap="round"/>
-</svg>"""
+_LOGO_PATH = Path(__file__).resolve().parent.parent / "static" / "logo.png"
 
 _PASTEL_CAFFEINE_CSS = """
 .light-mode,
@@ -65,11 +56,11 @@ _PASTEL_CAFFEINE_CSS = """
 """
 
 
-def render_favicon() -> Response:
-    """Serve the minimalist SVG favicon."""
-    return Response(
-        content=FAVICON_SVG,
-        media_type="image/svg+xml",
+def render_favicon() -> FileResponse:
+    """Serve the CurLi PNG logo as the site favicon."""
+    return FileResponse(
+        path=_LOGO_PATH,
+        media_type="image/png",
         headers={"Cache-Control": "public, max-age=86400"},
     )
 
@@ -92,7 +83,7 @@ def render_api_docs(*, openapi_url: str, title: str) -> HTMLResponse:
   <title>{title}</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <style>
     html, body {{
       margin: 0;

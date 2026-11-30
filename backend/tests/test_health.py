@@ -28,18 +28,18 @@ def test_docs_serves_scalar_api_reference(client: TestClient) -> None:
     assert "@scalar/api-reference" in response.text
     assert "Scalar.createApiReference" in response.text
     assert "#faf4ec" in response.text
-    assert 'href="/favicon.svg"' in response.text
+    assert 'href="/favicon.png"' in response.text
     assert "Swagger" not in response.text
     assert "Dark Roast" not in response.text
 
 
 def test_favicon_served(client: TestClient) -> None:
-    """Both /favicon.svg and /favicon.ico should return the SVG vector mark."""
-    for path in ("/favicon.svg", "/favicon.ico"):
+    """Logo and favicon routes should return the CurLi PNG logo."""
+    for path in ("/logo.png", "/favicon.png", "/favicon.ico"):
         response = client.get(path)
         assert response.status_code == 200
-        assert "image/svg+xml" in response.headers["content-type"]
-        assert "<svg" in response.text
+        assert "image/png" in response.headers["content-type"]
+        assert len(response.content) > 0
 
 
 def test_openapi_schema_loads(client: TestClient) -> None:

@@ -149,10 +149,11 @@ async def health() -> dict[str, str]:
 # ── Docs & Root redirect ──────────────────────────────────────────────────────
 
 
-@app.get("/favicon.svg", include_in_schema=False)
+@app.get("/logo.png", include_in_schema=False)
+@app.get("/favicon.png", include_in_schema=False)
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon() -> Response:
-    """Serve the minimalist vector favicon."""
+    """Serve the CurLi PNG logo and favicon."""
     return render_favicon()
 
 

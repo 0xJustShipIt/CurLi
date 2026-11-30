@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/CurLi-One_API_To_Rule_Them_All-blueviolet?style=for-the-badge" alt="CurLi">
+<img src="assets/logo.png" alt="CurLi Logo" width="128" />
 
 # CurLi
 
