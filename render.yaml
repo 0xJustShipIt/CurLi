@@ -20,3 +20,5 @@ services:
         sync: false
       - key: BETTERSTACK_INGESTING_HOST
         value: s2856780.us-west-2a.betterstackdata.com
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false

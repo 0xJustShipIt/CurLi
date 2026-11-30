@@ -44,5 +44,9 @@ class Settings(BaseSettings):
     betterstack_ingesting_host: str = "in.logs.betterstack.com"
     render_git_commit: str | None = None
 
+    # GitHub App Webhooks
+    github_webhook_secret: str | None = None
+    github_webhook_max_events: int = 100
+
 
 settings = Settings()

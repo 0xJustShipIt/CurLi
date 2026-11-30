@@ -5,7 +5,7 @@
   <a href="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml"><img src="https://github.com/0xJustShipIt/CurLi/actions/workflows/render-keepalive.yml/badge.svg" alt="Render Keep-Alive"></a>
   <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
   <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Tests-85%20passed-success" alt="Tests Passed">
+  <img src="https://img.shields.io/badge/Tests-92%20passed-success" alt="Tests Passed">
   <img src="https://img.shields.io/badge/Infra-100%25%20Free--Tier-brightgreen" alt="100% Free-Tier">
 </p>
 
@@ -82,6 +82,8 @@ Server spins up at **http://localhost:8000** — interactive API docs await at *
 | `GET` | `/health` | Heartbeat check — returns `{"status": "ok"}` |
 | `GET` | `/docs` | Interactive API docs (Scalar) |
 | `POST` | `/api/v1/coding/{platform}/preview` | Fetch a normalized profile |
+| `POST` | `/api/v1/webhooks/github` | Ingest signed GitHub App webhooks (`push`, `pull_request`, `issues`, `ping`) |
+| `GET` | `/api/v1/webhooks/github/recent` | List recent GitHub events from memory |
 
 Where `{platform}` is one of: `codeforces`, `leetcode`, `codechef`.
 
@@ -225,7 +227,7 @@ python scripts/run_tests.py
 pytest -v
 ```
 
-All 85 tests run **100% offline** via `httpx.MockTransport` and mocked services — fast and flake-free.
+All 92 tests run **100% offline** via `httpx.MockTransport` and mocked services — fast and flake-free.
 
 ### Optional Live Smoke Tests
 
@@ -266,6 +268,8 @@ Settings come from environment variables (or a local `.env` file — **never com
 | `PROFILE_CACHE_MAX_SIZE` | `512` | Max cached profiles in memory |
 | `BETTERSTACK_SOURCE_TOKEN` | — | Optional Better Stack token (enables telemetry) |
 | `BETTERSTACK_INGESTING_HOST` | `in.logs.betterstack.com` | Better Stack ingestion host |
+| `GITHUB_WEBHOOK_SECRET` | — | GitHub App webhook secret (required in `production`) |
+| `GITHUB_WEBHOOK_MAX_EVENTS` | `100` | Max recent webhook events held in memory |
 
 > No paid API keys or auth secrets needed — only public endpoints are queried.
 
@@ -363,7 +367,7 @@ GitHub Actions runs on every push and PR to `main`/`master` (for free, of course
 1. Install dependencies (with `pip` caching)
 2. `ruff check .` — lint
 3. `ruff format --check .` — formatting
-4. `pytest -v --tb=short` — full 85-test suite
+4. `pytest -v --tb=short` — full 92-test suite
 
 See [`.github/workflows/backend-ci.yml`](../.github/workflows/backend-ci.yml). Zero secrets required.
 

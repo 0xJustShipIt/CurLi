@@ -11,10 +11,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.api.v1 import coding as coding_v1
+from app.api.v1 import webhooks as webhooks_v1
 from app.core.config import settings
 from app.core.docs_theme import render_api_docs, render_favicon
 from app.core.telemetry import BetterStackShipper
 from app.services.coding import ProfileTTLCache
+from app.services.github_webhooks import GitHubEventBuffer
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,6 +31,10 @@ tags_metadata = [
         "description": (
             "Unified profile lookup across **Codeforces**, **LeetCode**, and **CodeChef**."
         ),
+    },
+    {
+        "name": "GitHub Webhooks",
+        "description": "Real-time GitHub App webhook ingestion and recent activity feed.",
     },
     {
         "name": "Health",
@@ -46,6 +52,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         ttl_seconds=settings.profile_cache_ttl_seconds,
         max_size=settings.profile_cache_max_size,
     )
+    app.state.github_events = GitHubEventBuffer(max_size=settings.github_webhook_max_events)
     async with httpx.AsyncClient(
         headers={"User-Agent": settings.http_user_agent},
         timeout=settings.http_timeout_seconds,
@@ -167,3 +174,4 @@ async def root() -> RedirectResponse:
 # ── API routers ───────────────────────────────────────────────────────────────
 
 app.include_router(coding_v1.router, prefix="/api/v1")
+app.include_router(webhooks_v1.router, prefix="/api/v1")
