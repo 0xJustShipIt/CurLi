@@ -165,6 +165,7 @@ curl -s -X POST https://backend-hqiz.onrender.com/api/v1/coding/codechef/preview
 | Codeforces — `/preview` | [![Status](https://incidents.betterstack.com/status-badges/v1/monitor/35ztg.svg)](https://incidents.betterstack.com/?utm_source=status_badge) | every 5 min |
 | LeetCode — `/preview` | [![Status](https://incidents.betterstack.com/status-badges/v1/monitor/35zth.svg)](https://incidents.betterstack.com/?utm_source=status_badge) | every 5 min |
 | CodeChef — `/preview` | [![Status](https://incidents.betterstack.com/status-badges/v1/monitor/35ztk.svg)](https://incidents.betterstack.com/?utm_source=status_badge) | every 5 min |
+| GitHub Webhooks — `/recent` | [![Status](https://incidents.betterstack.com/status-badges/v1/monitor/3648z.svg)](https://incidents.betterstack.com/?utm_source=status_badge) | every 5 min |
 
 > Watched 24/7 by [Better Stack](https://betterstack.com) — if anything blinks, we know immediately.
 
@@ -267,7 +268,8 @@ Live, tested, monitored, and costing `$0`.
 
 More platforms, persistent data, zero paid infra.
 
-- [ ] **GitHub integration** — repos, contributions, streaks, languages
+- [x] GitHub App webhook receiver (live `push`, `PR`, `issues`)
+- [ ] **GitHub profile integration** — GraphQL contributions, streaks, languages
 - [ ] Cross-platform aggregated endpoint
 - [ ] User accounts (Firebase / Supabase free-tier auth)
 - [ ] Free-tier PostgreSQL for user data & history

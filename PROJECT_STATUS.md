@@ -16,8 +16,8 @@
 |:--:|--------|--------|
 | ✅ | **Tests** | 92 passing (fully offline, zero network calls) |
 | ✅ | **Code Quality** | Ruff lint + format clean across 54 files |
-| ✅ | **Platforms** | Codeforces • LeetCode • CodeChef |
-| ✅ | **Uptime** | 4 Better Stack monitors (backend + 3 platforms) |
+| ✅ | **Platforms** | Codeforces • LeetCode • CodeChef • GitHub (Webhooks) |
+| ✅ | **Uptime** | 5 Better Stack monitors (backend + 3 coding platforms + GitHub webhooks) |
 | ✅ | **CI/CD** | GitHub Actions → Render auto-deploy on every push |
 | ✅ | **Docs** | README, Backend README, Contributing, CoC, MIT License |
 | 💰 | **Infrastructure Budget** | **100% Free-Tier (`$0/month`)** — no paid services unless sponsored |
@@ -53,10 +53,17 @@ CurLi/
     │   ├── main.py                     # FastAPI app + lifespan
     │   ├── core/
     │   │   ├── config.py               # Pydantic Settings (env vars)
+    │   │   ├── docs_theme.py           # Scalar API docs + pastel caffeine theme
     │   │   └── telemetry.py            # Better Stack log shipper
-    │   ├── api/v1/coding.py            # POST /{platform}/preview
-    │   ├── schemas/coding.py           # Request/response Pydantic models
-    │   ├── services/coding.py          # Service layer + TTL cache
+    │   ├── api/v1/
+    │   │   ├── coding.py               # POST /{platform}/preview
+    │   │   └── webhooks.py             # POST /webhooks/github + GET /recent
+    │   ├── schemas/
+    │   │   ├── coding.py               # Coding profile Pydantic models
+    │   │   └── webhooks.py             # GitHub webhook Pydantic models
+    │   ├── services/
+    │   │   ├── coding.py               # Service layer + TTL cache
+    │   │   └── github_webhooks.py      # HMAC verify, normalize, ring buffer
     │   └── integrations/coding/
     │       ├── base.py                 # CodingPlatform Protocol
     │       ├── exceptions.py           # Error hierarchy
@@ -94,7 +101,12 @@ CurLi/
 ### ⚡ Performance & Observability
 - **In-memory TTL cache** — bounded `OrderedDict` with configurable TTL (default 5 min) and max size (default 512)
 - **Better Stack telemetry** — non-blocking shipper sending `api_request` and `deploy_boot` JSON events
-- **Uptime monitoring** — 4 endpoints monitored 24/7, status badges in README
+- **Uptime monitoring** — 5 endpoints monitored 24/7, status badges in README
+
+### 🐙 GitHub App Webhooks
+- **Signed ingestion** — `POST /api/v1/webhooks/github` verifies `X-Hub-Signature-256` (HMAC-SHA256)
+- **Live event buffer** — `GET /api/v1/webhooks/github/recent` exposes normalized `push`, `pull_request`, `issues`, and `ping` events
+- **Telemetry** — ships structured `github_webhook` events to Better Stack
 
 ### 🧪 Testing & Quality
 - **92 tests** — fully offline using `httpx.MockTransport` and mocked services
